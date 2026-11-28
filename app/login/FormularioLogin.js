@@ -8,7 +8,7 @@ import styles from "./login.module.css";
 export default function FormularioLogin() {
   const [mensagem, setMensagem] = useState("");
   const [carregando, setCarregando] = useState(false);
-
+  
   async function handleLogin(formData) {
     setCarregando(true);
     setMensagem("");
@@ -19,12 +19,11 @@ export default function FormularioLogin() {
       if (resultado && !resultado.success) {
         setMensagem(resultado.message);
       }
-    } catch {
-      setMensagem("Ocorreu um erro ao entrar. Tente novamente.");
     } finally {
       setCarregando(false);
     }
   }
+
 
   return (
     <form action={handleLogin} className={styles.formulario}>

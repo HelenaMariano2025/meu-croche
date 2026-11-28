@@ -176,7 +176,9 @@
 }
 
 /* Botão "Novo projeto" */
+/* Botão "Novo projeto" */
 .botaoNovoProjeto {
+  display: inline-block;
   font-family: var(--fonte-texto);
   font-size: 0.82rem;
   font-weight: 700;
@@ -186,11 +188,16 @@
   padding: 0.65rem 1.4rem;
   border-radius: 3px;
   border: none;
-  cursor: not-allowed;
-  opacity: 0.75;
+  cursor: pointer;
+  opacity: 1;
+  text-decoration: none;
   transition: opacity 0.2s ease, background-color 0.2s ease;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.botaoNovoProjeto:hover {
+  background-color: var(--cor-vinho-escuro);
 }
 
 /* Estado vazio da lista de projetos */
@@ -245,6 +252,105 @@
   margin-top: 0.5rem;
   transition: opacity 0.2s ease;
 }
+
+
+/* =========================================================
+   LISTAGEM DE PROJETOS
+   ========================================================= */
+
+.listaProjetos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.projetoCartao {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  background-color: var(--cor-branco);
+  border: 1px solid rgba(81, 44, 32, 0.10);
+  border-radius: 5px;
+  box-shadow: 0 2px 10px rgba(81, 44, 32, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.projetoCartao:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 16px rgba(81, 44, 32, 0.09);
+}
+
+.projetoCartaoCabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.projetoCategoria {
+  font-family: var(--fonte-texto);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-terracota);
+}
+
+.projetoStatus {
+  display: inline-block;
+  padding: 0.35rem 0.65rem;
+  border-radius: 3px;
+  font-family: var(--fonte-texto);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.nao_iniciado {
+  color: var(--cor-vinho);
+  background-color: var(--cor-rosa-antigo);
+}
+
+.em_andamento {
+  color: #75401f;
+  background-color: #f3e4d5;
+}
+
+.concluido {
+  color: #626044;
+  background-color: #e8e9dc;
+}
+
+.projetoCartao h3 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--cor-marrom);
+  overflow-wrap: anywhere;
+}
+
+.projetoCartao p {
+  font-family: var(--fonte-texto);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #8c6050;
+}
+
+/* Responsividade */
+@media (max-width: 900px) {
+  .listaProjetos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .listaProjetos {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 /* =========================================================
    ATALHOS DE NAVEGAÇÃO
