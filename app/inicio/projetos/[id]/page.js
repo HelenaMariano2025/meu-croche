@@ -6,6 +6,7 @@ import styles from "./detalhe.module.css";
 import ProgressoProjeto from "./componentes/ProgressoProjeto";
 import EtapasProjeto from "./componentes/EtapasProjeto";
 import FotoCapaProjeto from "./componentes/FotoCapaProjeto";
+import MateriaisProjeto from "./componentes/MateriaisProjeto";
 import EditarProjeto from "./componentes/EditarProjeto";
 import ExcluirProjeto from "./componentes/ExcluirProjeto";
 
@@ -184,6 +185,8 @@ export default async function PaginaDetalhesProjeto({ params }) {
             etapas={etapasComFoto}
           />
 
+          <MateriaisProjeto projetoId={projeto.id} />
+
           {/* ============================================
               INFORMAÇÕES DETALHADAS
           ============================================ */}
@@ -217,7 +220,7 @@ export default async function PaginaDetalhesProjeto({ params }) {
           </div>
 
           <ExcluirProjeto projetoId={projeto.id} />
-          
+
         </article>
       </main>
     </div>

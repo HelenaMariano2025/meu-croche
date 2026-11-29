@@ -1,0 +1,261 @@
+.secaoMateriais {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  background-color: var(--cor-branco, #ffffff);
+  border: 1px solid var(--cor-borda, #e8e1d9);
+  border-radius: 12px;
+}
+
+.cabecalhoSecao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tituloSecao {
+  margin: 0;
+  color: var(--cor-texto, #40382f);
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.descricaoSecao {
+  margin: 8px 0 0;
+  color: var(--cor-texto-secundario, #766d64);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  background-color: var(--cor-creme, #faf7f2);
+  border: 1px solid var(--cor-borda, #e8e1d9);
+  border-radius: 10px;
+}
+
+.formulario h3,
+.listaMateriais h3 {
+  margin: 0;
+  color: var(--cor-texto, #40382f);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.gradeFormulario {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--cor-texto, #40382f);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  color: var(--cor-texto, #40382f);
+  background-color: #ffffff;
+  border: 1px solid var(--cor-borda, #d9d0c7);
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: 2px solid var(--cor-destaque, #a77b5a);
+  outline-offset: 2px;
+}
+
+.botaoAdicionar {
+  align-self: flex-start;
+  padding: 11px 18px;
+  color: #ffffff;
+  background-color: var(--cor-destaque, #8b654b);
+  border: none;
+  border-radius: 7px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.botaoAdicionar:hover {
+  opacity: 0.88;
+}
+
+.botaoAdicionar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.listaMateriais {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.estadoVazio {
+  margin: 0;
+  padding: 20px;
+  color: var(--cor-texto-secundario, #766d64);
+  background-color: var(--cor-creme, #faf7f2);
+  border: 1px dashed var(--cor-borda, #d9d0c7);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cartaoMaterial {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px;
+  background-color: #ffffff;
+  border: 1px solid var(--cor-borda, #e8e1d9);
+  border-radius: 9px;
+}
+
+.dadosMaterial {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dadosMaterial h4 {
+  margin: 0;
+  color: var(--cor-texto, #40382f);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.dadosMaterial p {
+  margin: 0;
+  color: var(--cor-texto-secundario, #766d64);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.dadosMaterial .campo {
+  max-width: 280px;
+}
+
+.acoesMaterial {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.botaoAtualizar,
+.botaoRemover {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.botaoAtualizar {
+  color: #ffffff;
+  background-color: var(--cor-destaque, #8b654b);
+}
+
+.botaoRemover {
+  color: #a13f3f;
+  background-color: #f8eaea;
+}
+
+.botaoAtualizar:hover,
+.botaoRemover:hover {
+  opacity: 0.85;
+}
+
+.botaoAtualizar:disabled,
+.botaoRemover:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensagemSucesso,
+.mensagemErro {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 7px;
+  font-size: 0.9rem;
+}
+
+.mensagemSucesso {
+  color: #28633d;
+  background-color: #eaf5ed;
+}
+
+.mensagemErro {
+  color: #a13f3f;
+  background-color: #f8eaea;
+}
+
+@media (max-width: 768px) {
+  .secaoMateriais {
+    padding: 20px;
+  }
+
+  .gradeFormulario {
+    grid-template-columns: 1fr;
+  }
+
+  .cartaoMaterial {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .dadosMaterial .campo {
+    max-width: 100%;
+  }
+
+  .acoesMaterial {
+    width: 100%;
+  }
+
+  .botaoAtualizar,
+  .botaoRemover {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .secaoMateriais {
+    padding: 16px;
+  }
+
+  .formulario {
+    padding: 16px;
+  }
+
+  .tituloSecao {
+    font-size: 1.2rem;
+  }
+
+  .cartaoMaterial {
+    padding: 16px;
+  }
+}
