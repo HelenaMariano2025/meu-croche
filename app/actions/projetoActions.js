@@ -878,3 +878,186 @@ export async function excluirFotoEtapa(projetoId, etapaId) {
       : "Foto da etapa excluída com sucesso.",
   };
 }
+
+export async function editarProjeto(projetoId, estadoAnterior, formData) {
+  if (
+    typeof projetoId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(projetoId)
+  ) {
+    return { success: false, message: "Projeto inválido." };
+  }
+
+  const nome = formData.get("nome");
+  const categoria = formData.get("categoria");
+  const status = formData.get("status");
+  const dataInicio = formData.get("data_inicio");
+  const observacoes = formData.get("observacoes");
+  const foto = formData.get("foto");
+  const removerFoto = formData.get("remover_foto") === "true";
+
+  if (
+    typeof nome !== "string" ||
+    typeof categoria !== "string" ||
+    typeof status !== "string" ||
+    typeof dataInicio !== "string" ||
+    typeof observacoes !== "string"
+  ) {
+    return { success: false, message: "Dados inválidos." };
+  }
+
+  const nomeLimpo = nome.trim();
+  const categoriaLimpa = categoria.trim();
+  const observacoesLimpas = observacoes.trim();
+
+  if (!nomeLimpo || !categoriaLimpa) {
+    return {
+      success: false,
+      message: "Preencha o nome e a categoria do projeto.",
+    };
+  }
+
+  if (nomeLimpo.length > 100 || categoriaLimpa.length > 50) {
+    return {
+      success: false,
+      message: "Verifique o tamanho dos campos informados.",
+    };
+  }
+
+  if (observacoesLimpas.length > 1000) {
+    return {
+      success: false,
+      message: "As observações devem ter no máximo 1000 caracteres.",
+    };
+  }
+
+  const statusPermitidos = [
+    "nao_iniciado",
+    "em_andamento",
+    "concluido",
+  ];
+
+  if (!statusPermitidos.includes(status)) {
+    return { success: false, message: "Selecione um status válido." };
+  }
+
+  if (
+    dataInicio &&
+    (!/^\d{4}-\d{2}-\d{2}$/.test(dataInicio) ||
+      Number.isNaN(Date.parse(`${dataInicio}T00:00:00`)))
+  ) {
+    return { success: false, message: "Informe uma data de início válida." };
+  }
+
+  if (foto !== null && !(foto instanceof File)) {
+    return { success: false, message: "Arquivo de foto inválido." };
+  }
+
+  const temNovaFoto = foto instanceof File && foto.size > 0;
+  let validacaoFoto = null;
+
+  if (temNovaFoto) {
+    validacaoFoto = validarFotoProjeto(foto);
+
+    if (validacaoFoto.erro) {
+      return { success: false, message: validacaoFoto.erro };
+    }
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return { success: false, message: "Faça login para continuar." };
+  }
+
+  const { data: projeto, error: erroProjeto } =
+    await obterProjetoDoUsuario(supabase, projetoId, user.id);
+
+  if (erroProjeto || !projeto) {
+    return {
+      success: false,
+      message: "Projeto não encontrado ou acesso não autorizado.",
+    };
+  }
+
+  let caminhoFoto = projeto.foto_url;
+  let caminhoNovaFoto = null;
+
+  if (temNovaFoto) {
+    caminhoNovaFoto = `${user.id}/${projetoId}/capa/${crypto.randomUUID()}.${validacaoFoto.extensao}`;
+
+    const { error: erroUpload } = await supabase.storage
+      .from("fotos-projetos")
+      .upload(caminhoNovaFoto, foto, {
+        contentType: foto.type,
+        upsert: false,
+      });
+
+    if (erroUpload) {
+      console.error("Erro ao enviar nova foto:", erroUpload.message);
+
+      return {
+        success: false,
+        message: "Não foi possível enviar a nova foto.",
+      };
+    }
+
+    caminhoFoto = caminhoNovaFoto;
+  } else if (removerFoto) {
+    caminhoFoto = null;
+  }
+
+  const dadosAtualizados = {
+    nome: nomeLimpo,
+    categoria: categoriaLimpa,
+    status,
+    data_inicio: dataInicio || null,
+    observacoes: observacoesLimpas || null,
+  };
+
+  if (temNovaFoto || removerFoto) {
+    dadosAtualizados.foto_url = caminhoFoto;
+  }
+
+  const { error: erroAtualizacao } = await supabase
+    .from("projetos")
+    .update(dadosAtualizados)
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id);
+
+  if (erroAtualizacao) {
+    if (caminhoNovaFoto) {
+      await supabase.storage.from("fotos-projetos").remove([caminhoNovaFoto]);
+    }
+
+    console.error("Erro ao editar projeto:", erroAtualizacao.message);
+
+    return {
+      success: false,
+      message: "Não foi possível salvar as alterações do projeto.",
+    };
+  }
+
+  if (projeto.foto_url && (temNovaFoto || removerFoto)) {
+    const { error: erroRemocao } = await supabase.storage
+      .from("fotos-projetos")
+      .remove([projeto.foto_url]);
+
+    if (erroRemocao) {
+      console.error("Erro ao remover foto anterior:", erroRemocao.message);
+    }
+  }
+
+  revalidatePath("/inicio/projetos");
+  revalidatePath("/inicio");
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+
+  return {
+    success: true,
+    message: "Projeto atualizado com sucesso!",
+  };
+}

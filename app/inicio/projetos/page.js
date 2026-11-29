@@ -26,7 +26,7 @@ export default async function PaginaProjetos() {
 
   const { data: projetos, error } = await supabase
     .from("projetos")
-    .select("id, nome, categoria, status, data_inicio, observacoes, foto_url, criado_em")
+    .select("id, nome, categoria, status, data_inicio, observacoes, foto_url, progresso, criado_em")
     .eq("usuario_id", user.id)
     .order("criado_em", { ascending: false });
   
@@ -89,45 +89,78 @@ export default async function PaginaProjetos() {
                 className={styles.cartaoLink}
               >
                 <article className={styles.cartao}>
-                  <div className={styles.cartaoCabecalho}>
-                    {projeto.fotoAssinada && (
+                  <div className={styles.areaFoto}>
+                    {projeto.fotoAssinada ? (
                       <Image
                         src={projeto.fotoAssinada}
                         alt={`Foto do projeto ${projeto.nome}`}
                         width={600}
-                        height={200}
+                        height={400}
                         unoptimized
                         className={styles.fotoProjeto}
                       />
+                    ) : (
+                      <div className={styles.fotoVazia}>
+                        Sem foto de capa
+                      </div>
                     )}
-                    <span className={styles.categoria}>
-                      {projeto.categoria}
-                    </span>
-                    <span
-                      className={`${styles.status} ${styles[projeto.status]}`}
-                    >
-                      {formatarStatus(projeto.status)}
-                    </span>
                   </div>
 
-                  <h2>{projeto.nome}</h2>
+                  <div className={styles.cartaoConteudo}>
+                    <div className={styles.cartaoCabecalho}>
+                      <span className={styles.categoria}>
+                        {projeto.categoria}
+                      </span>
 
-                  {projeto.data_inicio && (
-                    <p>
-                      <strong>Data de início:</strong>{" "}
-                      {new Date(`${projeto.data_inicio}T00:00:00`).toLocaleDateString("pt-BR")}
-                    </p>
-                  )}
+                      <span className={`${styles.status} ${styles[projeto.status]}`}>
+                        {formatarStatus(projeto.status)}
+                      </span>
+                    </div>
 
-                  {projeto.observacoes && (
-                    <p className={styles.observacoes}>
-                      {projeto.observacoes}
-                    </p>
-                  )}
+                    <h2>{projeto.nome}</h2>
 
-                  <span className={styles.verDetalhes}>
-                    Ver detalhes →
-                  </span>
+                    <div className={styles.areaProgresso}>
+                      <div className={styles.textoProgresso}>
+                        <span>Progresso</span>
+                        <strong>
+                          {Math.min(100, Math.max(0, Number(projeto.progresso) || 0))}%
+                        </strong>
+                      </div>
+
+                      <div
+                        className={styles.barraProgresso}
+                        role="progressbar"
+                        aria-label={`Progresso do projeto ${projeto.nome}`}
+                        aria-valuenow={Math.min(100, Math.max(0, Number(projeto.progresso) || 0))}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className={styles.progressoPreenchido}
+                          style={{
+                            width: `${Math.min(100, Math.max(0, Number(projeto.progresso) || 0))}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {projeto.data_inicio && (
+                      <p className={styles.dataProjeto}>
+                        Iniciado em{" "}
+                        {new Date(`${projeto.data_inicio}T00:00:00`).toLocaleDateString("pt-BR")}
+                      </p>
+                    )}
+
+                    {projeto.observacoes && (
+                      <p className={styles.observacoes}>
+                        {projeto.observacoes}
+                      </p>
+                    )}
+
+                    <span className={styles.verDetalhes}>
+                      Ver detalhes →
+                    </span>
+                  </div>
                 </article>
               </Link>
             ))}

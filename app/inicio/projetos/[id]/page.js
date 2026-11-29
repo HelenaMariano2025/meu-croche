@@ -6,6 +6,7 @@ import styles from "./detalhe.module.css";
 import ProgressoProjeto from "./componentes/ProgressoProjeto";
 import EtapasProjeto from "./componentes/EtapasProjeto";
 import FotoCapaProjeto from "./componentes/FotoCapaProjeto";
+import EditarProjeto from "./componentes/EditarProjeto";
 
 /* =====================================================
    Helpers de formatação
@@ -166,6 +167,11 @@ export default async function PaginaDetalhesProjeto({ params }) {
               )}
             </div>
           </section>
+
+          <EditarProjeto
+            projeto={projeto}
+            fotoAssinada={fotoAssinada}
+          />
 
           <ProgressoProjeto
             projetoId={projeto.id}
