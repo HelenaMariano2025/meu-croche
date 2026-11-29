@@ -5,6 +5,7 @@ import CabecalhoPainel from "@/components/CabecalhoPainel";
 import styles from "./detalhe.module.css";
 import ProgressoProjeto from "./componentes/ProgressoProjeto";
 import EtapasProjeto from "./componentes/EtapasProjeto";
+import FotoCapaProjeto from "./componentes/FotoCapaProjeto";
 
 /* =====================================================
    Helpers de formatação
@@ -74,13 +75,40 @@ export default async function PaginaDetalhesProjeto({ params }) {
 
   const { data: etapas, error: erroEtapas } = await supabase
     .from("etapas_projeto")
-    .select("id, nome, descricao, ordem, concluida")
+    .select("id, nome, descricao, ordem, concluida, foto_url")
     .eq("projeto_id", id)
     .order("ordem", { ascending: true });
 
   if (erroEtapas) {
     console.error("Erro ao buscar etapas:", erroEtapas.message);
   }
+
+  const etapasComFoto = await Promise.all(
+  (etapas ?? []).map(async (etapa) => {
+    if (!etapa.foto_url) {
+      return {
+        ...etapa,
+        fotoAssinada: null,
+      };
+    }
+
+    const { data, error } = await supabase.storage
+      .from("fotos-projetos")
+      .createSignedUrl(etapa.foto_url, 3600);
+
+    if (error) {
+      console.error(
+        `Erro ao gerar URL da foto da etapa ${etapa.id}:`,
+        error.message
+      );
+    }
+
+    return {
+      ...etapa,
+      fotoAssinada: data?.signedUrl ?? null,
+    };
+  })
+);
 
   // Gera URL assinada para a foto (bucket privado), validade de 1 hora.
   let fotoAssinada = null;
@@ -108,55 +136,36 @@ export default async function PaginaDetalhesProjeto({ params }) {
         </nav>
 
         <article className={styles.detalhe}>
-          {/* ============================================
-              FOTO DE CAPA
-          ============================================ */}
-          {fotoAssinada ? (
-            <div className={styles.fotoCapa}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={fotoAssinada}
-                alt={`Foto de capa do projeto ${projeto.nome}`}
-                className={styles.fotoCapaImagem}
+          <section className={styles.apresentacao}>
+            <div className={styles.areaCapa}>
+              <FotoCapaProjeto
+                projetoId={projeto.id}
+                fotoAssinada={fotoAssinada}
+                nomeProjeto={projeto.nome}
               />
             </div>
-          ) : (
-            <div className={styles.fotoCapaVazia} aria-hidden="true">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 64 64"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className={styles.fotoCapaIcone}
-              >
-                <circle cx="32" cy="32" r="20" />
-                <ellipse cx="32" cy="32" rx="8" ry="20" />
-                <ellipse cx="32" cy="32" rx="20" ry="8" />
-                <path d="M15 20 Q32 28 49 20" />
-                <path d="M15 44 Q32 36 49 44" />
-              </svg>
-              <p className={styles.fotoCapaVaziaTexto}>Sem foto de capa</p>
-            </div>
-          )}
 
-          {/* ============================================
-              CABEÇALHO DO PROJETO
-          ============================================ */}
-          <div className={styles.cabecalho}>
-            <div className={styles.cabecalhoMeta}>
-              <span className={styles.categoria}>{projeto.categoria}</span>
-              <span
-                className={`${styles.status} ${styles[projeto.status]}`}
-                aria-label={`Status: ${statusLabel}`}
-              >
-                {statusLabel}
-              </span>
+            <div className={styles.cabecalho}>
+              <div className={styles.cabecalhoMeta}>
+                <span className={styles.categoria}>{projeto.categoria}</span>
+
+                <span
+                  className={`${styles.status} ${styles[projeto.status]}`}
+                  aria-label={`Status: ${statusLabel}`}
+                >
+                  {statusLabel}
+                </span>
+              </div>
+
+              <h1 className={styles.titulo}>{projeto.nome}</h1>
+
+              {dataInicio && (
+                <p className={styles.dataApresentacao}>
+                  Iniciado em {dataInicio}
+                </p>
+              )}
             </div>
-            <h1 className={styles.titulo}>{projeto.nome}</h1>
-          </div>
+          </section>
 
           <ProgressoProjeto
             projetoId={projeto.id}
@@ -165,7 +174,7 @@ export default async function PaginaDetalhesProjeto({ params }) {
 
           <EtapasProjeto
             projetoId={projeto.id}
-            etapas={etapas ?? []}
+            etapas={etapasComFoto}
           />
 
           {/* ============================================
@@ -174,23 +183,6 @@ export default async function PaginaDetalhesProjeto({ params }) {
           <div className={styles.informacoes}>
             {/* Grade de campos */}
             <dl className={styles.campos}>
-              {dataInicio && (
-                <div className={styles.campo}>
-                  <dt className={styles.campoRotulo}>Data de início</dt>
-                  <dd className={styles.campoValor}>{dataInicio}</dd>
-                </div>
-              )}
-
-              <div className={styles.campo}>
-                <dt className={styles.campoRotulo}>Categoria</dt>
-                <dd className={styles.campoValor}>{projeto.categoria}</dd>
-              </div>
-
-              <div className={styles.campo}>
-                <dt className={styles.campoRotulo}>Status</dt>
-                <dd className={styles.campoValor}>{statusLabel}</dd>
-              </div>
-
               {dataCadastro && (
                 <div className={styles.campo}>
                   <dt className={styles.campoRotulo}>Cadastrado em</dt>

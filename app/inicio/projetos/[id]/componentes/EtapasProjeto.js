@@ -1,13 +1,16 @@
 
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import Image from "next/image";
 import {
   adicionarEtapaProjeto,
   atualizarEtapaProjeto,
   editarEtapaProjeto,
   excluirEtapaProjeto,
   calcularProgressoPelasEtapas,
+  atualizarFotoEtapa,
+  excluirFotoEtapa,
 } from "@/app/actions/projetoActions";
 import styles from "./etapas.module.css";
 
@@ -17,6 +20,24 @@ const estadoInicial = {
 };
 
 function ItemEtapa({ projetoId, etapa }) {
+  const inputFotoRef = useRef(null);
+
+  const atualizarFotoAction = atualizarFotoEtapa.bind(
+    null,
+    projetoId,
+    etapa.id
+  );
+
+  const [estadoFoto, formFoto, enviandoFoto] = useActionState(
+    atualizarFotoAction,
+    estadoInicial
+  );
+
+  const excluirFotoAction = excluirFotoEtapa.bind(
+    null,
+    projetoId,
+    etapa.id
+  );
   const [editando, setEditando] = useState(false);
 
   const editarAction = editarEtapaProjeto.bind(
@@ -157,6 +178,93 @@ function ItemEtapa({ projetoId, etapa }) {
             </div>
           </div>
 
+                    <div className={styles.areaFotoEtapa}>
+            {etapa.fotoAssinada ? (
+              <Image
+                src={etapa.fotoAssinada}
+                alt={`Foto da etapa ${etapa.nome}`}
+                width={600}
+                height={400}
+                unoptimized
+                className={styles.fotoEtapa}
+              />
+            ) : (
+              <p className={styles.fotoEtapaVazia}>
+                Esta etapa ainda não possui foto.
+              </p>
+            )}
+
+            <div className={styles.acoesFoto}>
+                <form action={formFoto} className={styles.formularioFoto}>
+                    <input
+                    ref={inputFotoRef}
+                    type="file"
+                    name="foto"
+                    accept="image/jpeg,image/png,image/webp"
+                    className={styles.inputFoto}
+                    onChange={(event) => {
+                        if (event.target.files?.length) {
+                        event.target.form?.requestSubmit();
+                        }
+                    }}
+                    />
+
+                    <button
+                    type="button"
+                    className={styles.botaoFoto}
+                    disabled={enviandoFoto}
+                    onClick={() => inputFotoRef.current?.click()}
+                    >
+                    {enviandoFoto
+                        ? "Enviando..."
+                        : etapa.fotoAssinada
+                        ? "Alterar foto"
+                        : "Adicionar foto"}
+                    </button>
+                </form>
+
+                {etapa.fotoAssinada && (
+                    <details className={styles.menuAcoesFoto}>
+                    <summary
+                        className={styles.botaoMenuFoto}
+                        aria-label="Mais opções da foto"
+                    >
+                        <span aria-hidden="true">•••</span>
+                    </summary>
+
+                    <div className={styles.opcoesMenuFoto}>
+                        <form action={excluirFotoAction}>
+                        <button
+                            type="submit"
+                            className={styles.botaoExcluirFoto}
+                            disabled={enviandoFoto}
+                        >
+                            Excluir foto
+                        </button>
+                        </form>
+                    </div>
+                    </details>
+                )}
+                </div>
+
+            {estadoFoto.message && (
+              <p
+                role="status"
+                className={
+                  estadoFoto.success
+                    ? styles.mensagemSucesso
+                    : styles.mensagemErro
+                }
+              >
+                {estadoFoto.message}
+              </p>
+            )}
+
+            <p className={styles.ajudaFoto}>
+              JPG, PNG ou WebP · Máximo de 5 MB
+            </p>
+          </div>
+
           <div className={styles.acoes}>
             <button
               type="button"
@@ -231,48 +339,54 @@ export default function EtapasProjeto({ projetoId, etapas }) {
         )}
       </form>
 
-      <form action={formAction} className={styles.formulario}>
-        <label htmlFor="nome-etapa" className={styles.rotulo}>
-          Nome da etapa
-        </label>
+      <details className={styles.adicionarEtapa}>
+        <summary className={styles.botaoAdicionarEtapa}>
+            + Adicionar etapa
+        </summary>
 
-        <input
-          id="nome-etapa"
-          name="nome"
-          type="text"
-          placeholder="Ex.: Fazer a base da peça"
-          required
-          maxLength={150}
-          className={styles.campo}
-        />
+        <form action={formAction} className={styles.formulario}>
+            <label htmlFor="nome-etapa" className={styles.rotulo}>
+            Nome da etapa
+            </label>
 
-        <label htmlFor="descricao-etapa" className={styles.rotulo}>
-          Descrição (opcional)
-        </label>
+            <input
+            id="nome-etapa"
+            name="nome"
+            type="text"
+            placeholder="Ex.: Fazer a base da peça"
+            required
+            maxLength={150}
+            className={styles.campo}
+            />
 
-        <textarea
-          id="descricao-etapa"
-          name="descricao"
-          placeholder="Descreva o que precisa ser feito..."
-          rows={3}
-          className={styles.campo}
-        />
+            <label htmlFor="descricao-etapa" className={styles.rotulo}>
+            Descrição (opcional)
+            </label>
 
-        <button type="submit" disabled={pendente} className={styles.botao}>
-          {pendente ? "Adicionando..." : "Adicionar etapa"}
-        </button>
+            <textarea
+            id="descricao-etapa"
+            name="descricao"
+            placeholder="Descreva o que precisa ser feito..."
+            rows={3}
+            className={styles.campo}
+            />
 
-        {estado.message && (
-          <p
-            role="status"
-            className={
-              estado.success ? styles.mensagemSucesso : styles.mensagemErro
-            }
-          >
-            {estado.message}
-          </p>
-        )}
-      </form>
+            <button type="submit" disabled={pendente} className={styles.botao}>
+            {pendente ? "Adicionando..." : "Adicionar etapa"}
+            </button>
+
+            {estado.message && (
+            <p
+                role="status"
+                className={
+                estado.success ? styles.mensagemSucesso : styles.mensagemErro
+                }
+            >
+                {estado.message}
+            </p>
+            )}
+        </form>
+        </details>
 
       {etapas.length > 0 ? (
         <ol className={styles.lista}>

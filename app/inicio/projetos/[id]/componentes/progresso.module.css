@@ -1,10 +1,10 @@
 
 .progresso {
-  padding: 28px;
-  background-color: var(--branco, #ffffff);
-  border: 1px solid var(--rosa-antigo, #e9ddd8);
-  border-radius: 12px;
-  box-shadow: 0 3px 12px rgba(81, 44, 32, 0.05);
+  padding: 0 2rem;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .cabecalho {
@@ -31,7 +31,7 @@
 
 .barraFundo {
   width: 100%;
-  height: 12px;
+  height: 14px;
   overflow: hidden;
   background-color: var(--rosa-antigo, #e9ddd8);
   border-radius: 20px;
@@ -45,54 +45,50 @@
 }
 
 .formulario {
-  margin-top: 24px;
+  margin-top: 18px;
 }
 
 .rotulo {
   display: block;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
   color: var(--marrom, #512c20);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
 .campoAcao {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .campo {
-  width: 110px;
-  min-height: 44px;
-  padding: 10px 12px;
+  width: 90px;
+  min-height: 38px;
+  padding: 8px 10px;
   color: var(--marrom, #512c20);
-  background-color: var(--creme, #f5f2ed);
+  background-color: #ffffff;
   border: 1px solid var(--rosa-antigo, #e9ddd8);
   border-radius: 6px;
   font: inherit;
 }
 
-.campo:focus {
-  outline: 2px solid var(--vinho, #713b3d);
-  outline-offset: 2px;
-}
-
 .botao {
-  min-height: 44px;
-  padding: 10px 20px;
-  color: #ffffff;
-  background-color: var(--vinho, #713b3d);
+  min-height: 38px;
+  padding: 8px 14px;
+  color: var(--vinho, #713b3d);
+  background: transparent;
   border: none;
   border-radius: 6px;
   font: inherit;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .botao:hover:not(:disabled) {
-  background-color: var(--marrom, #512c20);
+  background-color: var(--rosa-antigo, #e9ddd8);
 }
 
 .botao:disabled {

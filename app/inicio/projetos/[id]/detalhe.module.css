@@ -14,9 +14,9 @@
 .conteudo {
   flex: 1;
   width: 100%;
-  max-width: 860px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 32px 80px;
+  padding: 32px 40px 80px;
 }
 
 /* --- Navegação de retorno --- */
@@ -44,11 +44,10 @@
    ========================================================= */
 
 .detalhe {
-  background-color: var(--cor-branco);
-  border: 1px solid var(--cor-rosa-antigo);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(81, 44, 32, 0.07);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
 }
 
 /* =========================================================
@@ -164,19 +163,18 @@
    ========================================================= */
 
 .informacoes {
-  padding: 1.5rem 2rem;
+  padding: 0 2rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.5rem;
 }
 
-/* Grade de campos (description list) */
 .campos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1.25rem 2rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--cor-rosa-antigo);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(113, 59, 61, 0.12);
 }
 
 .campo {
@@ -228,8 +226,7 @@
    ========================================================= */
 
 .acoes {
-  padding: 1.5rem 2rem 2rem;
-  border-top: 1px solid var(--cor-rosa-antigo);
+  padding: 1rem 2rem 1.5rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -303,5 +300,37 @@
 
   .campos {
     grid-template-columns: 1fr;
+  }
+}
+
+.apresentacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+.areaCapa {
+  min-width: 0;
+}
+
+.apresentacao .cabecalho {
+  justify-content: center;
+  padding: 0;
+}
+
+.dataApresentacao {
+  margin: 0.25rem 0 0;
+  color: #74665f;
+  font-family: var(--fonte-texto);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+  .apresentacao {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1rem 0;
   }
 }
