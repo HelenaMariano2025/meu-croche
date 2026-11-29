@@ -1,0 +1,294 @@
+
+"use client";
+
+import { useActionState, useState } from "react";
+import {
+  adicionarEtapaProjeto,
+  atualizarEtapaProjeto,
+  editarEtapaProjeto,
+  excluirEtapaProjeto,
+  calcularProgressoPelasEtapas,
+} from "@/app/actions/projetoActions";
+import styles from "./etapas.module.css";
+
+const estadoInicial = {
+  success: false,
+  message: "",
+};
+
+function ItemEtapa({ projetoId, etapa }) {
+  const [editando, setEditando] = useState(false);
+
+  const editarAction = editarEtapaProjeto.bind(
+    null,
+    projetoId,
+    etapa.id
+  );
+
+  const [estadoEdicao, formEdicao, editandoPendente] = useActionState(
+    editarAction,
+    estadoInicial
+  );
+
+  const atualizarAction = atualizarEtapaProjeto.bind(
+    null,
+    projetoId,
+    etapa.id
+  );
+
+  const excluirAction = excluirEtapaProjeto.bind(
+    null,
+    projetoId,
+    etapa.id
+  );
+
+  return (
+    <li className={styles.item}>
+      {editando ? (
+        <form action={formEdicao} className={styles.formularioEdicao}>
+          <label className={styles.rotulo} htmlFor={`nome-${etapa.id}`}>
+            Nome da etapa
+          </label>
+          <input
+            id={`nome-${etapa.id}`}
+            name="nome"
+            defaultValue={etapa.nome}
+            required
+            className={styles.campo}
+          />
+
+          <label className={styles.rotulo} htmlFor={`descricao-${etapa.id}`}>
+            Descrição
+          </label>
+          <textarea
+            id={`descricao-${etapa.id}`}
+            name="descricao"
+            defaultValue={etapa.descricao ?? ""}
+            className={styles.campo}
+            rows={2}
+          />
+
+          <div className={styles.acoes}>
+            <button
+              type="submit"
+              disabled={editandoPendente}
+              className={styles.botao}
+            >
+              {editandoPendente ? "Salvando..." : "Salvar edição"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setEditando(false)}
+              className={styles.botaoSecundario}
+            >
+              Cancelar
+            </button>
+          </div>
+
+          {estadoEdicao.message && (
+            <p
+                role="status"
+                className={
+                estadoEdicao.success
+                    ? styles.mensagemSucesso
+                    : styles.mensagemErro
+                }
+            >
+                {estadoEdicao.message}
+            </p>
+            )}
+
+            {estadoEdicao.success && (
+            <button
+                type="button"
+                onClick={() => setEditando(false)}
+                className={styles.botaoSecundario}
+            >
+                Concluir edição
+            </button>
+            )}
+        </form>
+      ) : (
+        <>
+          <div className={styles.conteudoEtapa}>
+            <form action={atualizarAction} className={styles.formularioConclusao}>
+              <input
+                type="hidden"
+                name="concluida"
+                value={String(!etapa.concluida)}
+              />
+
+              <button
+                type="submit"
+                className={styles.botaoConclusao}
+                aria-label={
+                  etapa.concluida
+                    ? `Reabrir etapa ${etapa.nome}`
+                    : `Concluir etapa ${etapa.nome}`
+                }
+              >
+                <span
+                  className={
+                    etapa.concluida
+                      ? styles.marcadorConcluido
+                      : styles.marcadorPendente
+                  }
+                >
+                  {etapa.concluida ? "✓" : ""}
+                </span>
+              </button>
+            </form>
+
+            <div className={styles.textoEtapa}>
+              <h3
+                className={
+                  etapa.concluida
+                    ? styles.nomeConcluido
+                    : styles.nomeEtapa
+                }
+              >
+                {etapa.nome}
+              </h3>
+
+              {etapa.descricao && (
+                <p className={styles.descricao}>{etapa.descricao}</p>
+              )}
+            </div>
+          </div>
+
+          <div className={styles.acoes}>
+            <button
+              type="button"
+              onClick={() => setEditando(true)}
+              className={styles.botaoSecundario}
+            >
+              Editar
+            </button>
+
+            <form action={excluirAction}>
+              <button type="submit" className={styles.botaoExcluir}>
+                Excluir
+              </button>
+            </form>
+          </div>
+        </>
+      )}
+    </li>
+  );
+}
+
+export default function EtapasProjeto({ projetoId, etapas }) {
+  const adicionarAction = adicionarEtapaProjeto.bind(null, projetoId);
+
+  const [estado, formAction, pendente] = useActionState(
+    adicionarAction,
+    estadoInicial
+  );
+
+  const calcularAction = calcularProgressoPelasEtapas.bind(
+    null,
+    projetoId
+  );
+
+  const [estadoCalculo, formCalculo, calculando] = useActionState(
+    calcularAction,
+    estadoInicial
+  );
+
+  return (
+    <section className={styles.secao}>
+        <div className={styles.cabecalho}>
+        <h2 className={styles.titulo}>Etapas do projeto</h2>
+
+        <span className={styles.contagem}>
+            {etapas.length} {etapas.length === 1 ? "etapa" : "etapas"}
+        </span>
+        </div>
+
+        <form action={formCalculo} className={styles.formularioCalculo}>
+        <button
+            type="submit"
+            disabled={calculando || etapas.length === 0}
+            className={styles.botaoSecundario}
+        >
+            {calculando
+            ? "Calculando..."
+            : "Calcular progresso pelas etapas"}
+        </button>
+
+        {estadoCalculo.message && (
+            <p
+            role="status"
+            className={
+                estadoCalculo.success
+                ? styles.mensagemSucesso
+                : styles.mensagemErro
+            }
+            >
+            {estadoCalculo.message}
+            </p>
+        )}
+      </form>
+
+      <form action={formAction} className={styles.formulario}>
+        <label htmlFor="nome-etapa" className={styles.rotulo}>
+          Nome da etapa
+        </label>
+
+        <input
+          id="nome-etapa"
+          name="nome"
+          type="text"
+          placeholder="Ex.: Fazer a base da peça"
+          required
+          maxLength={150}
+          className={styles.campo}
+        />
+
+        <label htmlFor="descricao-etapa" className={styles.rotulo}>
+          Descrição (opcional)
+        </label>
+
+        <textarea
+          id="descricao-etapa"
+          name="descricao"
+          placeholder="Descreva o que precisa ser feito..."
+          rows={3}
+          className={styles.campo}
+        />
+
+        <button type="submit" disabled={pendente} className={styles.botao}>
+          {pendente ? "Adicionando..." : "Adicionar etapa"}
+        </button>
+
+        {estado.message && (
+          <p
+            role="status"
+            className={
+              estado.success ? styles.mensagemSucesso : styles.mensagemErro
+            }
+          >
+            {estado.message}
+          </p>
+        )}
+      </form>
+
+      {etapas.length > 0 ? (
+        <ol className={styles.lista}>
+          {etapas.map((etapa) => (
+            <ItemEtapa
+              key={etapa.id}
+              projetoId={projetoId}
+              etapa={etapa}
+            />
+          ))}
+        </ol>
+      ) : (
+        <p className={styles.listaVazia}>
+          Você ainda não adicionou etapas a este projeto.
+        </p>
+      )}
+    </section>
+  );
+}

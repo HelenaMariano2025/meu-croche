@@ -1,0 +1,307 @@
+/* =========================================================
+   detalhe.module.css — Página de detalhes de um projeto
+   Meu Crochê — /inicio/projetos/[id]
+   ========================================================= */
+
+/* --- Estrutura geral --- */
+.pagina {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--cor-creme);
+}
+
+.conteudo {
+  flex: 1;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 40px 32px 80px;
+}
+
+/* --- Navegação de retorno --- */
+.navegacaoTopo {
+  margin-bottom: 28px;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--cor-vinho);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.voltar:hover {
+  color: var(--cor-marrom);
+}
+
+/* =========================================================
+   ARTIGO PRINCIPAL
+   ========================================================= */
+
+.detalhe {
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-rosa-antigo);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(81, 44, 32, 0.07);
+}
+
+/* =========================================================
+   FOTO DE CAPA
+   ========================================================= */
+
+.fotoCapa {
+  width: 100%;
+  height: 380px;
+  overflow: hidden;
+  background-color: var(--cor-rosa-antigo);
+}
+
+.fotoCapaImagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+/* Estado sem foto */
+.fotoCapaVazia {
+  width: 100%;
+  height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background-color: var(--cor-creme);
+  border-bottom: 1px solid var(--cor-rosa-antigo);
+  color: rgba(81, 44, 32, 0.25);
+}
+
+.fotoCapaIcone {
+  width: 72px;
+  height: 72px;
+}
+
+.fotoCapaVaziaTexto {
+  font-family: var(--fonte-texto);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   CABEÇALHO DO PROJETO
+   ========================================================= */
+
+.cabecalho {
+  padding: 2rem 2rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cabecalhoMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Badge de categoria */
+.categoria {
+  font-family: var(--fonte-texto);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-terracota);
+}
+
+/* Badge de status */
+.status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: var(--fonte-texto);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.nao_iniciado {
+  background-color: #f0ece7;
+  color: var(--cor-marrom);
+}
+
+.em_andamento {
+  background-color: #f5e9df;
+  color: var(--cor-terracota);
+}
+
+.concluido {
+  background-color: #e9eddf;
+  color: var(--cor-oliva);
+}
+
+/* Título do projeto */
+.titulo {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 700;
+  color: var(--cor-marrom);
+  line-height: 1.2;
+}
+
+/* =========================================================
+   INFORMAÇÕES DETALHADAS
+   ========================================================= */
+
+.informacoes {
+  padding: 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Grade de campos (description list) */
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1.25rem 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--cor-rosa-antigo);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campoRotulo {
+  font-family: var(--fonte-texto);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(81, 44, 32, 0.45);
+}
+
+.campoValor {
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  color: var(--cor-marrom);
+  line-height: 1.4;
+}
+
+/* Bloco de observações */
+.observacoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.observacoesTitulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cor-marrom);
+}
+
+.observacoesTexto {
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  color: #6b4a3a;
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+/* =========================================================
+   AÇÕES — rodapé do artigo
+   ========================================================= */
+
+.acoes {
+  padding: 1.5rem 2rem 2rem;
+  border-top: 1px solid var(--cor-rosa-antigo);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.botaoVoltar {
+  font-family: var(--fonte-texto);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cor-vinho);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.botaoVoltar:hover {
+  color: var(--cor-marrom);
+}
+
+/* =========================================================
+   RESPONSIVIDADE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .conteudo {
+    padding: 32px 20px 60px;
+  }
+
+  .fotoCapa {
+    height: 260px;
+  }
+
+  .cabecalho {
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  .informacoes {
+    padding: 1.25rem 1.5rem;
+  }
+
+  .acoes {
+    padding: 1.25rem 1.5rem 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .conteudo {
+    padding: 24px 16px 48px;
+  }
+
+  .fotoCapa {
+    height: 220px;
+  }
+
+  .fotoCapaVazia {
+    height: 180px;
+  }
+
+  .cabecalho {
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .informacoes {
+    padding: 1rem 1.25rem;
+    gap: 1.5rem;
+  }
+
+  .acoes {
+    padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .campos {
+    grid-template-columns: 1fr;
+  }
+}

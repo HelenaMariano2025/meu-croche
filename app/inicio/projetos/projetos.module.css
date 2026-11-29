@@ -307,3 +307,36 @@
   object-fit: cover;
   object-position: center;
 }
+
+/* Link que envolve o cartão — sem decoração visual própria */
+.cartaoLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+}
+
+.cartaoLink:hover .cartao {
+  border-color: var(--cor-terracota);
+  box-shadow: 0 6px 20px rgba(81, 44, 32, 0.1);
+  transform: translateY(-2px);
+}
+
+.cartao {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Texto "Ver detalhes →" exibido no rodapé do cartão */
+.verDetalhes {
+  display: block;
+  margin-top: 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cor-vinho);
+  letter-spacing: 0.03em;
+  transition: color 0.2s ease;
+}
+
+.cartaoLink:hover .verDetalhes {
+  color: var(--cor-terracota);
+}

@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cadastrarProjeto } from "@/app/actions/authActions";
 import styles from "./projetos.module.css";
+import Image from "next/image";
 
 export default function FormularioProjeto() {
   const [mensagem, setMensagem] = useState("");
@@ -12,21 +13,27 @@ export default function FormularioProjeto() {
   const [fotoSelecionada, setFotoSelecionada] = useState(null);
   const [preVisualizacao, setPreVisualizacao] = useState("");
   const formularioRef = useRef(null);
+  const urlPreVisualizacaoRef = useRef("");
 
   useEffect(() => {
-    if (!fotoSelecionada) {
-      setPreVisualizacao("");
-      return;
-    }
-
-    const url = URL.createObjectURL(fotoSelecionada);
-    setPreVisualizacao(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [fotoSelecionada]);
+    return () => {
+      if (urlPreVisualizacaoRef.current) {
+        URL.revokeObjectURL(urlPreVisualizacaoRef.current);
+      }
+    };
+  }, []);
 
   function handleFotoChange(event) {
     const arquivo = event.target.files?.[0] || null;
+
+    if (urlPreVisualizacaoRef.current) {
+      URL.revokeObjectURL(urlPreVisualizacaoRef.current);
+    }
+
+    const url = arquivo ? URL.createObjectURL(arquivo) : "";
+
+    urlPreVisualizacaoRef.current = url;
+    setPreVisualizacao(url);
     setFotoSelecionada(arquivo);
   }
 
@@ -41,10 +48,16 @@ export default function FormularioProjeto() {
       setMensagem(resultado.message);
       setSucesso(resultado.success);
 
-      if (resultado.success) {
-        setFotoSelecionada(null);
-        formularioRef.current?.reset();
-      }
+     if (resultado.success) {
+      if (urlPreVisualizacaoRef.current) {
+        URL.revokeObjectURL(urlPreVisualizacaoRef.current);
+          }
+
+          urlPreVisualizacaoRef.current = "";
+          setPreVisualizacao("");
+          setFotoSelecionada(null);
+          formularioRef.current?.reset();
+        }
     } finally {
       setCarregando(false);
     }
@@ -119,9 +132,12 @@ export default function FormularioProjeto() {
 
         {preVisualizacao && (
           <div>
-            <img
+            <Image
               src={preVisualizacao}
               alt="Pré-visualização da foto do projeto"
+              width={320}
+              height={240}
+              unoptimized
               style={{
                 display: "block",
                 width: "100%",

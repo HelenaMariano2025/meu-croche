@@ -1,9 +1,17 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import CabecalhoPainel from "@/components/CabecalhoPainel";
 import styles from "./projetos.module.css";
 import FormularioProjeto from "./FormularioProjeto";
+
+function formatarStatus(status) {
+  if (status === "nao_iniciado") return "Não iniciado";
+  if (status === "em_andamento") return "Em andamento";
+  if (status === "concluido") return "Concluído";
+  return status;
+}
 
 export default async function PaginaProjetos() {
   const supabase = await createClient();
@@ -75,49 +83,55 @@ export default async function PaginaProjetos() {
         ) : (
           <div className={styles.listaProjetos}>
             {projetosComFoto.map((projeto) => (
-                <article key={projeto.id} className={styles.cartao}>
-                <div className={styles.cartaoCabecalho}>
-                  {projeto.fotoAssinada && (
-                      <img
+              <Link
+                key={projeto.id}
+                href={`/inicio/projetos/${projeto.id}`}
+                className={styles.cartaoLink}
+              >
+                <article className={styles.cartao}>
+                  <div className={styles.cartaoCabecalho}>
+                    {projeto.fotoAssinada && (
+                      <Image
                         src={projeto.fotoAssinada}
                         alt={`Foto do projeto ${projeto.nome}`}
+                        width={600}
+                        height={200}
+                        unoptimized
                         className={styles.fotoProjeto}
                       />
                     )}
                     <span className={styles.categoria}>
-                    {projeto.categoria}
+                      {projeto.categoria}
                     </span>
-
                     <span
-                    className={`${styles.status} ${
-                        styles[projeto.status]
-                    }`}
+                      className={`${styles.status} ${styles[projeto.status]}`}
                     >
-                    {projeto.status === "nao_iniciado"
-                        ? "Não iniciado"
-                        : projeto.status === "em_andamento"
-                        ? "Em andamento"
-                        : "Concluído"}
+                      {formatarStatus(projeto.status)}
                     </span>
-                </div>
+                  </div>
 
-                <h2>{projeto.nome}</h2>
+                  <h2>{projeto.nome}</h2>
 
-                {projeto.data_inicio && (
+                  {projeto.data_inicio && (
                     <p>
-                    <strong>Data de início:</strong>{" "}
-                    {new Date(`${projeto.data_inicio}T00:00:00`).toLocaleDateString("pt-BR")}
+                      <strong>Data de início:</strong>{" "}
+                      {new Date(`${projeto.data_inicio}T00:00:00`).toLocaleDateString("pt-BR")}
                     </p>
-                )}
+                  )}
 
-                {projeto.observacoes && (
+                  {projeto.observacoes && (
                     <p className={styles.observacoes}>
-                    {projeto.observacoes}
+                      {projeto.observacoes}
                     </p>
-                )}
+                  )}
+
+                  <span className={styles.verDetalhes}>
+                    Ver detalhes →
+                  </span>
                 </article>
+              </Link>
             ))}
-            </div>
+          </div>
         )}
       </section>
     </main>

@@ -1,0 +1,231 @@
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border: 1px solid #e9ddd8;
+  border-radius: 12px;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.titulo {
+  margin: 0;
+  color: #512c20;
+  font-family: Georgia, serif;
+  font-size: 1.4rem;
+}
+
+.contagem {
+  color: #713b3d;
+  font-size: 0.9rem;
+}
+
+.formulario,
+.formularioCalculo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.formularioEdicao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rotulo {
+  color: #512c20;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.campo {
+  width: 100%;
+  padding: 0.75rem;
+  color: #512c20;
+  background: #ffffff;
+  border: 1px solid #d8c8c1;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.campo:focus {
+  outline: 2px solid #a94f24;
+  outline-offset: 2px;
+}
+
+.botao,
+.botaoSecundario,
+.botaoExcluir {
+  width: fit-content;
+  padding: 0.65rem 1rem;
+  border: none;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.botao {
+  color: #ffffff;
+  background: #713b3d;
+}
+
+.botao:hover {
+  background: #512c20;
+}
+
+.botaoSecundario {
+  color: #713b3d;
+  background: #e9ddd8;
+}
+
+.botaoSecundario:hover {
+  background: #dfcec7;
+}
+
+.botaoExcluir {
+  color: #ffffff;
+  background: #a94f24;
+}
+
+.botaoExcluir:hover {
+  background: #873d1c;
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensagemSucesso,
+.mensagemErro {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.mensagemSucesso {
+  color: #45633b;
+}
+
+.mensagemErro {
+  color: #a33333;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f5f2ed;
+  border: 1px solid #e9ddd8;
+  border-radius: 9px;
+}
+
+.conteudoEtapa {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.formularioConclusao {
+  flex-shrink: 0;
+}
+
+.botaoConclusao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.marcadorPendente,
+.marcadorConcluido {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1px solid #713b3d;
+  border-radius: 4px;
+}
+
+.marcadorConcluido {
+  color: #ffffff;
+  background: #626044;
+  border-color: #626044;
+}
+
+.textoEtapa {
+  min-width: 0;
+}
+
+.nomeEtapa,
+.nomeConcluido {
+  margin: 0;
+  color: #512c20;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.nomeConcluido {
+  color: #77736a;
+  text-decoration: line-through;
+}
+
+.descricao {
+  margin: 0.4rem 0 0;
+  color: #74665f;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.listaVazia {
+  margin: 0;
+  color: #74665f;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .secao {
+    padding: 1rem;
+  }
+
+  .cabecalho {
+    align-items: flex-start;
+  }
+
+  .titulo {
+    font-size: 1.2rem;
+  }
+}

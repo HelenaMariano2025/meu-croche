@@ -1,0 +1,134 @@
+
+.progresso {
+  padding: 28px;
+  background-color: var(--branco, #ffffff);
+  border: 1px solid var(--rosa-antigo, #e9ddd8);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(81, 44, 32, 0.05);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.titulo {
+  margin: 0;
+  color: var(--marrom, #512c20);
+  font-family: var(--fonte-titulo, Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.porcentagem {
+  color: var(--vinho, #713b3d);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.barraFundo {
+  width: 100%;
+  height: 12px;
+  overflow: hidden;
+  background-color: var(--rosa-antigo, #e9ddd8);
+  border-radius: 20px;
+}
+
+.barraPreenchida {
+  height: 100%;
+  background-color: var(--vinho, #713b3d);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+.formulario {
+  margin-top: 24px;
+}
+
+.rotulo {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--marrom, #512c20);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.campoAcao {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.campo {
+  width: 110px;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--marrom, #512c20);
+  background-color: var(--creme, #f5f2ed);
+  border: 1px solid var(--rosa-antigo, #e9ddd8);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.campo:focus {
+  outline: 2px solid var(--vinho, #713b3d);
+  outline-offset: 2px;
+}
+
+.botao {
+  min-height: 44px;
+  padding: 10px 20px;
+  color: #ffffff;
+  background-color: var(--vinho, #713b3d);
+  border: none;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.botao:hover:not(:disabled) {
+  background-color: var(--marrom, #512c20);
+}
+
+.botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensagemSucesso,
+.mensagemErro {
+  margin: 14px 0 0;
+  font-size: 0.9rem;
+}
+
+.mensagemSucesso {
+  color: #426344;
+}
+
+.mensagemErro {
+  color: #a12f2f;
+}
+
+@media (max-width: 480px) {
+  .progresso {
+    padding: 20px;
+  }
+
+  .campoAcao {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .campo {
+    width: 100%;
+  }
+
+  .botao {
+    width: 100%;
+  }
+}

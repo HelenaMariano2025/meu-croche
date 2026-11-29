@@ -202,9 +202,9 @@ export default function PaginaInicial() {
           </div>
 
           <blockquote className={styles.destaqueFrase}>
-            "Cada ponto é uma história. Cada projeto, uma conquista.
+            &ldquo;Cada ponto é uma história. Cada projeto, uma conquista.
             <br />
-            Agora você tem um espaço só seu para guardar tudo isso."
+            Agora você tem um espaço só seu para guardar tudo isso.&rdquo;
           </blockquote>
 
           <p className={styles.destaqueSubtexto}>
