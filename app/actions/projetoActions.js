@@ -1061,3 +1061,98 @@ export async function editarProjeto(projetoId, estadoAnterior, formData) {
     message: "Projeto atualizado com sucesso!",
   };
 }
+
+export async function excluirProjeto(projetoId) {
+  const uuidValido =
+    typeof projetoId === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      projetoId
+    );
+
+  if (!uuidValido) {
+    return {
+      success: false,
+      message: "Identificador do projeto inválido.",
+    };
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Você precisa estar autenticado.",
+    };
+  }
+
+  const { data: projeto, error: erroProjeto } = await supabase
+    .from("projetos")
+    .select("id, foto_url")
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id)
+    .single();
+
+  if (erroProjeto || !projeto) {
+    return {
+      success: false,
+      message: "Projeto não encontrado ou acesso não autorizado.",
+    };
+  }
+
+  const { data: etapas, error: erroEtapas } = await supabase
+    .from("etapas_projeto")
+    .select("foto_url")
+    .eq("projeto_id", projetoId);
+
+  if (erroEtapas) {
+    console.error("Erro ao buscar fotos das etapas:", erroEtapas.message);
+
+    return {
+      success: false,
+      message: "Não foi possível preparar a exclusão do projeto.",
+    };
+  }
+
+  const caminhosFotos = [
+    projeto.foto_url,
+    ...(etapas || []).map((etapa) => etapa.foto_url),
+  ].filter(Boolean);
+
+  const { error: erroExclusao } = await supabase
+    .from("projetos")
+    .delete()
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id);
+
+  if (erroExclusao) {
+    console.error("Erro ao excluir projeto:", erroExclusao.message);
+
+    return {
+      success: false,
+      message: "Não foi possível excluir o projeto.",
+    };
+  }
+
+  if (caminhosFotos.length > 0) {
+    const { error: erroRemocao } = await supabase.storage
+      .from("fotos-projetos")
+      .remove(caminhosFotos);
+
+    if (erroRemocao) {
+      console.error("Erro ao remover fotos do projeto:", erroRemocao.message);
+    }
+  }
+
+  revalidatePath("/inicio/projetos");
+  revalidatePath("/inicio");
+
+  return {
+    success: true,
+    message: "Projeto excluído com sucesso!",
+  };
+}

@@ -1,0 +1,101 @@
+
+.secao {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5dcd4;
+}
+
+.botaoExcluir {
+  padding: 0.75rem 1.25rem;
+  border: 1px solid #a94f4f;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #a94f4f;
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.botaoExcluir:hover {
+  background-color: #a94f4f;
+  color: #ffffff;
+}
+
+.confirmacao {
+  padding: 1.25rem;
+  border: 1px solid #e5caca;
+  border-radius: 10px;
+  background-color: #faf5f3;
+}
+
+.confirmacao h2 {
+  margin: 0 0 0.75rem;
+  color: #713b3d;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+}
+
+.confirmacao p {
+  margin: 0 0 0.75rem;
+  color: #62534d;
+  font-family: var(--fonte-texto);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.botaoConfirmar,
+.botaoCancelar {
+  padding: 0.7rem 1.1rem;
+  border-radius: 8px;
+  font-family: var(--fonte-texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.botaoConfirmar {
+  border: 1px solid #a94f4f;
+  background-color: #a94f4f;
+  color: #ffffff;
+}
+
+.botaoConfirmar:hover {
+  background-color: #873b3b;
+}
+
+.botaoCancelar {
+  border: 1px solid #cfc2b8;
+  background-color: #ffffff;
+  color: #62534d;
+}
+
+.botaoCancelar:hover {
+  background-color: #f0e9e3;
+}
+
+.botaoConfirmar:disabled,
+.botaoCancelar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mensagem {
+  margin-top: 1rem;
+  color: #a94f4f;
+  font-family: var(--fonte-texto);
+  font-size: 0.9rem;
+}

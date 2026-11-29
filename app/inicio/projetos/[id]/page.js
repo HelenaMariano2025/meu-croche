@@ -7,6 +7,7 @@ import ProgressoProjeto from "./componentes/ProgressoProjeto";
 import EtapasProjeto from "./componentes/EtapasProjeto";
 import FotoCapaProjeto from "./componentes/FotoCapaProjeto";
 import EditarProjeto from "./componentes/EditarProjeto";
+import ExcluirProjeto from "./componentes/ExcluirProjeto";
 
 /* =====================================================
    Helpers de formatação
@@ -214,6 +215,9 @@ export default async function PaginaDetalhesProjeto({ params }) {
               ← Voltar à listagem
             </Link>
           </div>
+
+          <ExcluirProjeto projetoId={projeto.id} />
+          
         </article>
       </main>
     </div>
