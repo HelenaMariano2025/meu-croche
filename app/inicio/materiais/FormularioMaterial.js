@@ -12,13 +12,49 @@ const dadosIniciais = {
   unidade: "",
   quantidade_minima: "1",
   observacoes: "",
+  marca: "",
+  composicao: "",
+  peso_gramas: "",
+  metragem_metros: "",
+  cor: "",
+  preco_referencia: "",
+  preco_pago: "",
+  loja: "",
+  produto_url: "",
+  imagem_url: "",
 };
 
-export default function FormularioMaterial() {
+export default function FormularioMaterial({ produtoSelecionado = null }) {
   const [aberto, setAberto] = useState(false);
   const [dados, setDados] = useState(dadosIniciais);
   const [mensagem, setMensagem] = useState(null);
   const [pendente, iniciarTransicao] = useTransition();
+
+  const [produtoAnterior, setProdutoAnterior] = useState(produtoSelecionado);
+
+if (produtoSelecionado !== produtoAnterior) {
+  setProdutoAnterior(produtoSelecionado);
+
+  if (produtoSelecionado) {
+    setDados({
+        ...dadosIniciais,
+        ...produtoSelecionado,
+        nome: produtoSelecionado.nome ?? "",
+        categoria: produtoSelecionado.categoria ?? "",
+        marca: produtoSelecionado.marca ?? "",
+        composicao: produtoSelecionado.composicao ?? "",
+        cor: produtoSelecionado.cor ?? "",
+        loja: produtoSelecionado.loja ?? "",
+        produto_url: produtoSelecionado.produto_url ?? "",
+        imagem_url: produtoSelecionado.imagem_url ?? "",
+        quantidade: "0",
+        quantidade_minima: "1",
+    });
+
+    setAberto(true);
+    setMensagem(null);
+  }
+}
 
   function atualizarCampo(evento) {
     const { name, value } = evento.target;
@@ -62,10 +98,7 @@ export default function FormularioMaterial() {
       </button>
 
       {aberto && (
-        <form
-          className={styles.formulario}
-          onSubmit={enviarFormulario}
-        >
+        <form className={styles.formulario} onSubmit={enviarFormulario}>
           <div className={styles.gradeCampos}>
             <div className={styles.campo}>
               <label htmlFor="nome">Nome do material</label>
@@ -143,6 +176,130 @@ export default function FormularioMaterial() {
                 value={dados.quantidade_minima}
                 onChange={atualizarCampo}
                 required
+              />
+            </div>
+          </div>
+
+          <h3>Informações comerciais</h3>
+
+          <div className={styles.gradeCampos}>
+            <div className={styles.campo}>
+              <label htmlFor="marca">Marca</label>
+              <input
+                id="marca"
+                name="marca"
+                value={dados.marca}
+                onChange={atualizarCampo}
+                placeholder="Ex.: Círculo"
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="composicao">Composição</label>
+              <input
+                id="composicao"
+                name="composicao"
+                value={dados.composicao}
+                onChange={atualizarCampo}
+                placeholder="Ex.: 100% algodão"
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="peso_gramas">Peso (gramas)</label>
+              <input
+                id="peso_gramas"
+                name="peso_gramas"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={dados.peso_gramas}
+                onChange={atualizarCampo}
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="metragem_metros">Metragem (metros)</label>
+              <input
+                id="metragem_metros"
+                name="metragem_metros"
+                type="number"
+                min="0.01"
+                step="0.01"
+                value={dados.metragem_metros}
+                onChange={atualizarCampo}
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="cor">Cor</label>
+              <input
+                id="cor"
+                name="cor"
+                value={dados.cor}
+                onChange={atualizarCampo}
+                placeholder="Ex.: Rosa bebê"
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="preco_referencia">Preço encontrado (R$)</label>
+              <input
+                id="preco_referencia"
+                name="preco_referencia"
+                type="number"
+                min="0"
+                step="0.01"
+                value={dados.preco_referencia}
+                onChange={atualizarCampo}
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="preco_pago">Preço pago (R$)</label>
+              <input
+                id="preco_pago"
+                name="preco_pago"
+                type="number"
+                min="0"
+                step="0.01"
+                value={dados.preco_pago}
+                onChange={atualizarCampo}
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="loja">Loja</label>
+              <input
+                id="loja"
+                name="loja"
+                value={dados.loja}
+                onChange={atualizarCampo}
+                placeholder="Nome da loja"
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="produto_url">Link do produto</label>
+              <input
+                id="produto_url"
+                name="produto_url"
+                type="url"
+                value={dados.produto_url}
+                onChange={atualizarCampo}
+                placeholder="https://..."
+              />
+            </div>
+
+            <div className={styles.campo}>
+              <label htmlFor="imagem_url">Link da imagem</label>
+              <input
+                id="imagem_url"
+                name="imagem_url"
+                type="url"
+                value={dados.imagem_url}
+                onChange={atualizarCampo}
+                placeholder="https://..."
               />
             </div>
           </div>

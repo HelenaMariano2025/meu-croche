@@ -60,8 +60,36 @@ export async function cadastrarMaterial(dados) {
   const categoria = dados.categoria?.trim();
   const unidade = dados.unidade?.trim();
   const observacoes = dados.observacoes?.trim() || null;
+
+  const marca = dados.marca?.trim() || null;
+  const composicao = dados.composicao?.trim() || null;
+  const cor = dados.cor?.trim() || null;
+  const loja = dados.loja?.trim() || null;
+  const produtoUrl = dados.produto_url?.trim() || null;
+  const imagemUrl = dados.imagem_url?.trim() || null;
+
   const quantidade = Number(dados.quantidade);
   const quantidadeMinima = Number(dados.quantidade_minima);
+
+  const pesoGramas =
+    dados.peso_gramas === "" || dados.peso_gramas == null
+      ? null
+      : Number(dados.peso_gramas);
+
+  const metragemMetros =
+    dados.metragem_metros === "" || dados.metragem_metros == null
+      ? null
+      : Number(dados.metragem_metros);
+
+  const precoReferencia =
+    dados.preco_referencia === "" || dados.preco_referencia == null
+      ? null
+      : Number(dados.preco_referencia);
+
+  const precoPago =
+    dados.preco_pago === "" || dados.preco_pago == null
+      ? null
+      : Number(dados.preco_pago);
 
   if (
     !nome ||
@@ -78,6 +106,22 @@ export async function cadastrarMaterial(dados) {
     };
   }
 
+  if (
+    (pesoGramas !== null &&
+      (!Number.isFinite(pesoGramas) || pesoGramas <= 0)) ||
+    (metragemMetros !== null &&
+      (!Number.isFinite(metragemMetros) || metragemMetros <= 0)) ||
+    (precoReferencia !== null &&
+      (!Number.isFinite(precoReferencia) || precoReferencia < 0)) ||
+    (precoPago !== null &&
+      (!Number.isFinite(precoPago) || precoPago < 0))
+  ) {
+    return {
+      success: false,
+      message: "Confira os valores das informações comerciais.",
+    };
+  }
+
   const { error } = await supabase.from("materiais").insert({
     usuario_id: user.id,
     nome,
@@ -86,6 +130,16 @@ export async function cadastrarMaterial(dados) {
     quantidade,
     quantidade_minima: quantidadeMinima,
     observacoes,
+    marca,
+    composicao,
+    peso_gramas: pesoGramas,
+    metragem_metros: metragemMetros,
+    cor,
+    preco_referencia: precoReferencia,
+    preco_pago: precoPago,
+    loja,
+    produto_url: produtoUrl,
+    imagem_url: imagemUrl,
   });
 
   if (error) {
@@ -134,8 +188,36 @@ export async function editarMaterial(materialId, dados) {
   const categoria = dados.categoria?.trim();
   const unidade = dados.unidade?.trim();
   const observacoes = dados.observacoes?.trim() || null;
+
+  const marca = dados.marca?.trim() || null;
+  const composicao = dados.composicao?.trim() || null;
+  const cor = dados.cor?.trim() || null;
+  const loja = dados.loja?.trim() || null;
+  const produtoUrl = dados.produto_url?.trim() || null;
+  const imagemUrl = dados.imagem_url?.trim() || null;
+
   const quantidade = Number(dados.quantidade);
   const quantidadeMinima = Number(dados.quantidade_minima);
+
+  const pesoGramas =
+    dados.peso_gramas === "" || dados.peso_gramas == null
+      ? null
+      : Number(dados.peso_gramas);
+
+  const metragemMetros =
+    dados.metragem_metros === "" || dados.metragem_metros == null
+      ? null
+      : Number(dados.metragem_metros);
+
+  const precoReferencia =
+    dados.preco_referencia === "" || dados.preco_referencia == null
+      ? null
+      : Number(dados.preco_referencia);
+
+  const precoPago =
+    dados.preco_pago === "" || dados.preco_pago == null
+      ? null
+      : Number(dados.preco_pago);
 
   if (
     !nome ||
@@ -152,6 +234,22 @@ export async function editarMaterial(materialId, dados) {
     };
   }
 
+  if (
+    (pesoGramas !== null &&
+      (!Number.isFinite(pesoGramas) || pesoGramas <= 0)) ||
+    (metragemMetros !== null &&
+      (!Number.isFinite(metragemMetros) || metragemMetros <= 0)) ||
+    (precoReferencia !== null &&
+      (!Number.isFinite(precoReferencia) || precoReferencia < 0)) ||
+    (precoPago !== null &&
+      (!Number.isFinite(precoPago) || precoPago < 0))
+  ) {
+    return {
+      success: false,
+      message: "Confira os valores das informações comerciais.",
+    };
+  }
+
   const { data: material, error } = await supabase
     .from("materiais")
     .update({
@@ -161,6 +259,16 @@ export async function editarMaterial(materialId, dados) {
       quantidade,
       quantidade_minima: quantidadeMinima,
       observacoes,
+      marca,
+      composicao,
+      peso_gramas: pesoGramas,
+      metragem_metros: metragemMetros,
+      cor,
+      preco_referencia: precoReferencia,
+      preco_pago: precoPago,
+      loja,
+      produto_url: produtoUrl,
+      imagem_url: imagemUrl,
       atualizado_em: new Date().toISOString(),
     })
     .eq("id", materialId)
