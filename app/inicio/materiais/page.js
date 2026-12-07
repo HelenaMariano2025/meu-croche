@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import CabecalhoPainel from "@/components/CabecalhoPainel";
-import FormularioMaterial from "./FormularioMaterial";
+import AreaMateriais from "./AreaMateriais";
 import ListaMateriais from "./ListaMateriais";
 import styles from "./materiais.module.css";
 
@@ -42,7 +42,7 @@ export default async function PaginaMateriais() {
           </p>
         </header>
 
-        <FormularioMaterial />
+        <AreaMateriais />
 
         {error ? (
           <p className={styles.mensagem}>

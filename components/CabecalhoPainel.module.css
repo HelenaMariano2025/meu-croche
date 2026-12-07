@@ -66,6 +66,13 @@
   background-color: rgba(255, 255, 255, 0.06);
 }
 
+.linkNavAtivo {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: var(--cor-creme);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--cor-terracota);
+}
+
 /* --- Área de perfil e ações --- */
 .acoes {
   display: flex;

@@ -1,8 +1,12 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { sairDaConta } from "@/app/actions/authActions";
 import Link from "next/link";
 import styles from "./CabecalhoPainel.module.css";
 
 export default function CabecalhoPainel() {
+  const caminhoAtual = usePathname();
   return (
     <header className={styles.cabecalho}>
       <div className={styles.container}>
@@ -20,7 +24,12 @@ export default function CabecalhoPainel() {
           <Link href="/inicio/projetos" className={styles.linkNav}>
             Projetos
           </Link>
-          <Link href="/inicio/materiais" className={styles.linkNav}>
+          <Link
+            href="/inicio/materiais"
+            className={`${styles.linkNav} ${
+              caminhoAtual === "/inicio/materiais" ? styles.linkNavAtivo : ""
+            }`}
+          >
             Materiais
           </Link>
           <Link href="/inicio/calculadoras" className={styles.linkNav}>

@@ -18,6 +18,16 @@ const dadosIniciais = {
   unidade: "",
   quantidade_minima: "1",
   observacoes: "",
+  marca: "",
+  composicao: "",
+  peso_gramas: "",
+  metragem_metros: "",
+  cor: "",
+  preco_referencia: "",
+  preco_pago: "",
+  loja: "",
+  produto_url: "",
+  imagem_url: "",
 };
 
 const movimentacaoInicial = {
@@ -26,7 +36,13 @@ const movimentacaoInicial = {
   observacao: "",
 };
 
-const categorias = ["Fios", "Agulhas", "Acessórios", "Outros"];
+const categorias = [
+  "Fios",
+  "Linhas",
+  "Agulhas",
+  "Acessórios",
+  "Outros",
+];
 
 const unidades = [
   { valor: "novelo", texto: "Novelo(s)" },
@@ -41,6 +57,21 @@ function formatarQuantidade(valor) {
   return Number(valor).toLocaleString("pt-BR", {
     maximumFractionDigits: 2,
   });
+}
+
+function formatarUnidade(unidade, quantidade) {
+  const plural = Number(quantidade) !== 1;
+
+  const unidades = {
+    novelo: plural ? "novelos" : "novelo",
+    grama: plural ? "gramas" : "grama",
+    metro: plural ? "metros" : "metro",
+    unidade: plural ? "unidades" : "unidade",
+    rolo: plural ? "rolos" : "rolo",
+    par: plural ? "pares" : "par",
+  };
+
+  return unidades[unidade] || unidade;
 }
 
 export default function ListaMateriais({ materiais }) {
@@ -64,19 +95,86 @@ export default function ListaMateriais({ materiais }) {
   const [erroHistorico, setErroHistorico] = useState("");
 
   const router = useRouter();
+  const [filtroStatus, setFiltroStatus] = useState("todos");
+  const [filtroCategoria, setFiltroCategoria] = useState("todas");
+  const [filtroCor, setFiltroCor] = useState("todas");
+  const [ordenacao, setOrdenacao] = useState("nome");
+  const listaMateriais = materiais || [];
+
+    const cores = [
+    ...new Set(
+        listaMateriais
+        .map((material) => material.cor)
+        .filter(Boolean)
+    ),
+    ].sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+    const materiaisFiltrados = listaMateriais
+    .filter((material) => {
+        const estoqueBaixo =
+        Number(material.quantidade) <=
+        Number(material.quantidade_minima);
+
+        const correspondeStatus =
+        filtroStatus === "todos" ||
+        (filtroStatus === "baixo" && estoqueBaixo) ||
+        (filtroStatus === "normal" && !estoqueBaixo);
+
+        const correspondeCategoria =
+        filtroCategoria === "todas" ||
+        material.categoria === filtroCategoria;
+
+        const correspondeCor =
+        filtroCor === "todas" || material.cor === filtroCor;
+
+        return (
+        correspondeStatus &&
+        correspondeCategoria &&
+        correspondeCor
+        );
+    })
+    .sort((a, b) => {
+        if (ordenacao === "disponibilidade") {
+        return Number(a.quantidade) - Number(b.quantidade);
+        }
+
+        return a.nome.localeCompare(b.nome, "pt-BR");
+    });
+
+  
 
   function iniciarEdicao(material) {
     setMaterialEditando(material.id);
+
     setDados({
-      nome: material.nome,
-      categoria: material.categoria,
-      quantidade: String(material.quantidade),
-      unidade: material.unidade,
-      quantidade_minima: String(material.quantidade_minima),
-      observacoes: material.observacoes || "",
+        nome: material.nome,
+        categoria: material.categoria,
+        quantidade: String(material.quantidade),
+        unidade: material.unidade,
+        quantidade_minima: String(material.quantidade_minima),
+        observacoes: material.observacoes || "",
+        marca: material.marca || "",
+        composicao: material.composicao || "",
+        peso_gramas: material.peso_gramas == null
+        ? ""
+        : String(material.peso_gramas),
+        metragem_metros: material.metragem_metros == null
+        ? ""
+        : String(material.metragem_metros),
+        cor: material.cor || "",
+        preco_referencia: material.preco_referencia == null
+        ? ""
+        : String(material.preco_referencia),
+        preco_pago: material.preco_pago == null
+        ? ""
+        : String(material.preco_pago),
+        loja: material.loja || "",
+        produto_url: material.produto_url || "",
+        imagem_url: material.imagem_url || "",
     });
+
     setMensagem(null);
-  }
+    }
 
   function cancelarEdicao() {
     setMaterialEditando(null);
@@ -239,8 +337,81 @@ function executarExclusao() {
         </p>
       )}
 
+      <div className={styles.filtrosMateriais}>
+        <div className={styles.campoFiltro}>
+            <label htmlFor="filtro-status">Status do estoque</label>
+            <select
+            id="filtro-status"
+            value={filtroStatus}
+            onChange={(evento) => setFiltroStatus(evento.target.value)}
+            >
+            <option value="todos">Todos</option>
+            <option value="baixo">Estoque baixo</option>
+            <option value="normal">Estoque normal</option>
+            </select>
+        </div>
+
+        <div className={styles.campoFiltro}>
+            <label htmlFor="filtro-categoria">Categoria</label>
+            <select
+            id="filtro-categoria"
+            value={filtroCategoria}
+            onChange={(evento) => setFiltroCategoria(evento.target.value)}
+            >
+            <option value="todas">Todas</option>
+            {categorias.map((categoria) => (
+                <option key={categoria} value={categoria}>
+                {categoria}
+                </option>
+            ))}
+            </select>
+        </div>
+
+        <div className={styles.campoFiltro}>
+            <label htmlFor="filtro-cor">Cor</label>
+            <select
+            id="filtro-cor"
+            value={filtroCor}
+            onChange={(evento) => setFiltroCor(evento.target.value)}
+            >
+            <option value="todas">Todas</option>
+            {cores.map((cor) => (
+                <option key={cor} value={cor}>
+                {cor}
+                </option>
+            ))}
+            </select>
+        </div>
+
+        <div className={styles.campoFiltro}>
+            <label htmlFor="ordenacao-materiais">Ordenar por</label>
+            <select
+            id="ordenacao-materiais"
+            value={ordenacao}
+            onChange={(evento) => setOrdenacao(evento.target.value)}
+            >
+            <option value="nome">Nome (A–Z)</option>
+            <option value="disponibilidade">
+                Menor quantidade disponível
+            </option>
+            </select>
+        </div>
+        </div>
+
+        <p className={styles.totalMateriais}>
+        Exibindo {materiaisFiltrados.length} de {listaMateriais.length} materiais
+        </p>
+
+        {materiaisFiltrados.length === 0 ? (
+            <div className={styles.estadoVazio}>
+                <h2>Nenhum material encontrado</h2>
+                <p>Altere os filtros para visualizar outros materiais.</p>
+            </div>
+        ) : (
+    
+
       <div className={styles.listaMateriais}>
-        {materiais.map((material) => {
+        {materiaisFiltrados.map((material) => {
           const estoqueBaixo =
             Number(material.quantidade) <=
             Number(material.quantidade_minima);
@@ -272,8 +443,140 @@ function executarExclusao() {
                       />
                     </div>
 
+                  <h3>Informações comerciais</h3>
+
+                  <div className={styles.gradeCampos}>
                     <div className={styles.campo}>
-                      <label htmlFor={`categoria-${material.id}`}>
+                      <label htmlFor={`marca-${material.id}`}>Marca</label>
+                      <input
+                        id={`marca-${material.id}`}
+                        name="marca"
+                        value={dados.marca}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`composicao-${material.id}`}>
+                        Composição
+                      </label>
+                      <input
+                        id={`composicao-${material.id}`}
+                        name="composicao"
+                        value={dados.composicao}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`peso-${material.id}`}>
+                        Peso (gramas)
+                      </label>
+                      <input
+                        id={`peso-${material.id}`}
+                        name="peso_gramas"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={dados.peso_gramas}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`metragem-${material.id}`}>
+                        Metragem (metros)
+                      </label>
+                      <input
+                        id={`metragem-${material.id}`}
+                        name="metragem_metros"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        value={dados.metragem_metros}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`cor-${material.id}`}>Cor</label>
+                      <input
+                        id={`cor-${material.id}`}
+                        name="cor"
+                        value={dados.cor}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`preco-referencia-${material.id}`}>
+                        Preço encontrado (R$)
+                      </label>
+                      <input
+                        id={`preco-referencia-${material.id}`}
+                        name="preco_referencia"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={dados.preco_referencia}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`preco-pago-${material.id}`}>
+                        Preço pago (R$)
+                      </label>
+                      <input
+                        id={`preco-pago-${material.id}`}
+                        name="preco_pago"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={dados.preco_pago}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`loja-${material.id}`}>Loja</label>
+                      <input
+                        id={`loja-${material.id}`}
+                        name="loja"
+                        value={dados.loja}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`produto-url-${material.id}`}>
+                        Link do produto
+                      </label>
+                      <input
+                        id={`produto-url-${material.id}`}
+                        name="produto_url"
+                        type="url"
+                        value={dados.produto_url}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+
+                    <div className={styles.campo}>
+                      <label htmlFor={`imagem-url-${material.id}`}>
+                        Link da imagem
+                      </label>
+                      <input
+                        id={`imagem-url-${material.id}`}
+                        name="imagem_url"
+                        type="url"
+                        value={dados.imagem_url}
+                        onChange={atualizarCampo}
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.campo}>
+                    <label htmlFor={`observacoes-${material.id}`}>
                         Categoria
                       </label>
                       <select
@@ -410,18 +713,76 @@ function executarExclusao() {
                     {material.nome}
                   </h2>
 
+                  {(material.marca ||
+                    material.composicao ||
+                    material.cor ||
+                    material.peso_gramas ||
+                    material.metragem_metros ||
+                    material.preco_referencia != null ||
+                    material.preco_pago != null ||
+                    material.loja ||
+                    material.produto_url) && (
+                    <div className={styles.informacoesComerciais}>
+                        {material.marca && <p>Marca: {material.marca}</p>}
+
+                        {material.composicao && (
+                        <p>Composição: {material.composicao}</p>
+                        )}
+
+                        {material.cor && <p>Cor: {material.cor}</p>}
+
+                        {material.peso_gramas && (
+                        <p>Peso: {material.peso_gramas} g</p>
+                        )}
+
+                        {material.metragem_metros && (
+                        <p>Metragem: {material.metragem_metros} m</p>
+                        )}
+
+                        {material.preco_referencia != null && (
+                        <p>
+                            Preço de referência:{" "}
+                            {Number(material.preco_referencia).toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                            })}
+                        </p>
+                        )}
+
+                        {material.preco_pago != null && (
+                        <p>
+                            Preço pago:{" "}
+                            {Number(material.preco_pago).toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                            })}
+                        </p>
+                        )}
+
+                        {material.loja && <p>Loja: {material.loja}</p>}
+
+                        {material.produto_url && (
+                        <a href={material.produto_url} target="_blank" rel="noreferrer">
+                            Ver produto na loja
+                        </a>
+                        )}
+                    </div>
+                    )}
+
                   <p className={styles.quantidade}>
                     Disponível:{" "}
+
                     <strong>
-                      {formatarQuantidade(material.quantidade)}{" "}
-                      {material.unidade}
+                        {formatarQuantidade(material.quantidade)}{" "}
+                        {formatarUnidade(material.unidade, material.quantidade)}
                     </strong>
+
                   </p>
 
                   <p className={styles.quantidadeMinima}>
                     Quantidade mínima:{" "}
                     {formatarQuantidade(material.quantidade_minima)}{" "}
-                    {material.unidade}
+                    {formatarUnidade(material.unidade, material.quantidade_minima)}
                   </p>
 
                   {material.observacoes && (
@@ -623,6 +984,7 @@ function executarExclusao() {
           );
         })}
       </div>
+        )}
     </section>
   );
 }
