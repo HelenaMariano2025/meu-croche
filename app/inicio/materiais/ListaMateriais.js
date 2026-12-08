@@ -95,6 +95,7 @@ export default function ListaMateriais({ materiais }) {
   const [erroHistorico, setErroHistorico] = useState("");
 
   const router = useRouter();
+  const [filtroNome, setFiltroNome] = useState("");
   const [filtroStatus, setFiltroStatus] = useState("todos");
   const [filtroCategoria, setFiltroCategoria] = useState("todas");
   const [filtroCor, setFiltroCor] = useState("todas");
@@ -115,6 +116,8 @@ export default function ListaMateriais({ materiais }) {
         Number(material.quantidade) <=
         Number(material.quantidade_minima);
 
+        const correspondeNome = material.nome.toLocaleLowerCase("pt-BR").includes(filtroNome.trim().toLocaleLowerCase("pt-BR"));
+
         const correspondeStatus =
         filtroStatus === "todos" ||
         (filtroStatus === "baixo" && estoqueBaixo) ||
@@ -128,6 +131,7 @@ export default function ListaMateriais({ materiais }) {
         filtroCor === "todas" || material.cor === filtroCor;
 
         return (
+        correspondeNome &&
         correspondeStatus &&
         correspondeCategoria &&
         correspondeCor
@@ -338,6 +342,10 @@ function executarExclusao() {
       )}
 
       <div className={styles.filtrosMateriais}>
+        <div className={styles.buscaEstoque}>
+          <label htmlFor="busca-estoque">Buscar no meu estoque</label>
+          <input id="busca-estoque" type="search" value={filtroNome} onChange={(evento) => setFiltroNome(evento.target.value)} placeholder="Nome do material..." />
+        </div>
         <div className={styles.campoFiltro}>
             <label htmlFor="filtro-status">Status do estoque</label>
             <select
@@ -396,6 +404,15 @@ function executarExclusao() {
             </option>
             </select>
         </div>
+        {(filtroNome || filtroStatus !== "todos" || filtroCategoria !== "todas" || filtroCor !== "todas" || ordenacao !== "nome") && (
+          <button type="button" className={styles.limparFiltros} onClick={() => {
+            setFiltroNome("");
+            setFiltroStatus("todos");
+            setFiltroCategoria("todas");
+            setFiltroCor("todas");
+            setOrdenacao("nome");
+          }}>Limpar filtros</button>
+        )}
         </div>
 
         <p className={styles.totalMateriais}>
@@ -693,6 +710,9 @@ function executarExclusao() {
                 </form>
               ) : (
                 <>
+                  <div className={styles.imagemMaterial}>
+                    {material.imagem_url ? <img src={material.imagem_url} alt="" /> : <span aria-hidden="true">✳</span>}
+                  </div>
                   <div className={styles.cartaoCabecalho}>
                     <span className={styles.categoria}>
                       {material.categoria}
@@ -792,23 +812,14 @@ function executarExclusao() {
                   )}
 
                   <div className={styles.acoesCartao}>
-                    <button
-                      type="button"
-                      className={styles.botaoEditar}
-                      onClick={() => iniciarEdicao(material)}
-                      disabled={pendente}
-                    >
-                      Editar
-                    </button>
-
-                    <button
-                      type="button"
-                      className={styles.botaoExcluir}
-                      onClick={() => confirmarExclusao(material)}
-                      disabled={pendente}
-                    >
-                      Excluir
-                    </button>
+                    <details className={styles.menuAcoes}>
+                      <summary aria-label={`Mais ações para ${material.nome}`}>•••</summary>
+                      <div className={styles.menuAcoesConteudo}>
+                        <button type="button" onClick={() => iniciarEdicao(material)} disabled={pendente}>Editar material</button>
+                        <button type="button" onClick={() => abrirHistorico(material.id)}>Ver histórico</button>
+                        <button type="button" onClick={() => confirmarExclusao(material)} disabled={pendente}>Excluir material</button>
+                      </div>
+                    </details>
                   </div>
 
                   <div className={styles.acoesMovimentacao}>
@@ -831,15 +842,7 @@ function executarExclusao() {
                     </button>
                     </div>
 
-                    <button
-                        type="button"
-                        className={styles.botaoHistorico}
-                        onClick={() => abrirHistorico(material.id)}
-                        >
-                        {materialHistorico === material.id
-                            ? "Fechar histórico"
-                            : "Ver histórico"}
-                    </button>
+
 
                     {materialHistorico === material.id && (
                         <div className={styles.historicoMovimentacoes}>
