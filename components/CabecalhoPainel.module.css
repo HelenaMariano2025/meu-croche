@@ -94,7 +94,9 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--cor-rosa-antigo);
-  cursor: default;
+  text-decoration: none;
+  cursor: pointer;
+  min-width: 0;
 }
 
 .perfilIcone {
@@ -108,6 +110,9 @@
   font-size: 0.8rem;
   color: rgba(233, 221, 216, 0.7);
   white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .botaoSair {
