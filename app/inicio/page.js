@@ -156,6 +156,15 @@ export default async function PaginaInicio() {
     redirect("/login");
   }
 
+  const nomeCompleto = user.user_metadata?.nome?.trim();
+  const nomeExibicao = nomeCompleto
+    ? nomeCompleto.split(/\s+/)[0]
+    : user.email?.split("@")[0] || "Minha conta";
+
+  const primeiroNome =
+    nomeExibicao.charAt(0).toLocaleUpperCase("pt-BR") +
+    nomeExibicao.slice(1);
+
   /* Busca os projetos do usuário */
 
   const { data: projetos, error } = await supabase
@@ -198,7 +207,7 @@ export default async function PaginaInicio() {
 
   return (
     <div className={styles.pagina}>
-      <CabecalhoPainel />
+      <CabecalhoPainel nomeUsuario={primeiroNome} />
 
       <main className={styles.conteudo}>
         {/* SAUDAÇÃO */}
@@ -210,11 +219,7 @@ export default async function PaginaInicio() {
             <h1 className={styles.saudacaoTitulo}>
               Olá, seja bem-vinda ao seu ateliê!
             </h1>
-
-            <p className={styles.saudacaoSubtitulo}>
-              Aqui você encontra tudo o que precisa para organizar suas
-              criações com carinho.
-            </p>
+            
           </div>
 
           <div className={styles.saudacaoOrnamento} aria-hidden="true">

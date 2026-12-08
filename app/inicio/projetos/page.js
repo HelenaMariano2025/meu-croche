@@ -14,6 +14,15 @@ export default async function PaginaProjetos() {
 
   if (!user) redirect("/login");
 
+  const nomeCompleto = user.user_metadata?.nome?.trim();
+  const nomeExibicao = nomeCompleto
+    ? nomeCompleto.split(/\s+/)[0]
+    : user.email?.split("@")[0] || "Minha conta";
+
+const primeiroNome =
+  nomeExibicao.charAt(0).toLocaleUpperCase("pt-BR") +
+  nomeExibicao.slice(1);
+
   const { data: projetos, error } = await supabase
     .from("projetos")
     .select("id, nome, categoria, status, data_inicio, observacoes, foto_url, progresso, criado_em")
@@ -34,7 +43,7 @@ export default async function PaginaProjetos() {
 
   return (
     <main className={styles.pagina}>
-      <CabecalhoPainel />
+      <CabecalhoPainel nomeUsuario={primeiroNome} />
       <section className={styles.conteudo}>
         <Link href="/inicio" className={styles.voltar}>
           <span aria-hidden="true">←</span> Voltar ao painel
