@@ -1,50 +1,62 @@
 .secao {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: 1.75rem;
-  padding: 0 2rem;
-  background: transparent;
-  border: none;
-  border-radius: 0;
+  gap: 16px;
 }
 
 .cabecalho {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 12px;
 }
 
 .titulo {
   margin: 0;
   color: #512c20;
-  font-family: Georgia, serif;
-  font-size: 1.4rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1.25rem;
+  font-weight: 650;
 }
 
 .contagem {
+  flex-shrink: 0;
+  padding: 5px 9px;
   color: #713b3d;
-  font-size: 0.9rem;
+  background: #f5efeb;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
-.adicionarEtapa .formulario {
+.formularioCalculo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.adicionarEtapa {
   width: 100%;
-  max-width: 520px;
 }
 
 .botaoAdicionarEtapa {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
+  min-height: 40px;
   align-items: center;
-  width: fit-content;
-  padding: 0.5rem 0.65rem;
+  justify-content: center;
+  padding: 8px 12px;
   color: #713b3d;
-  background: transparent;
-  border-radius: 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  background: #fff;
+  border: 1px solid #d9c9c0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 650;
   cursor: pointer;
   list-style: none;
-  transition: background 0.2s ease;
+  transition: background 180ms ease, border-color 180ms ease;
 }
 
 .botaoAdicionarEtapa::-webkit-details-marker {
@@ -52,92 +64,121 @@
 }
 
 .botaoAdicionarEtapa:hover {
-  background: #e9ddd8;
+  background: #faf6f2;
+  border-color: #b99483;
 }
 
 .formulario,
-.formularioCalculo {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
 .formularioEdicao {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  align-items: stretch;
+  gap: 9px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 15px;
+  background: #fbf9f6;
+  border: 1px solid #eee5df;
+  border-radius: 9px;
 }
 
 .rotulo {
-  color: #512c20;
-  font-size: 0.9rem;
+  color: #5c4d44;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
 .campo {
   width: 100%;
-  padding: 0.75rem;
+  min-height: 40px;
+  padding: 8px 10px;
   color: #512c20;
-  background: #ffffff;
-  border: 1px solid #d8c8c1;
+  background: #fff;
+  border: 1px solid #ded3ca;
   border-radius: 7px;
   font: inherit;
+  font-size: 0.88rem;
 }
 
-.campo:focus {
-  outline: 2px solid #a94f24;
-  outline-offset: 2px;
+textarea.campo {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.campo:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 22%);
+  border-color: #a94f24;
 }
 
 .botao,
 .botaoSecundario,
 .botaoExcluir {
+  display: inline-flex;
   width: fit-content;
-  padding: 0.65rem 1rem;
-  border: none;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 11px;
   border-radius: 7px;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
 }
 
 .botao {
-  color: #ffffff;
+  color: #fff;
   background: #713b3d;
+  border: 1px solid #713b3d;
 }
 
-.botao:hover {
+.botao:hover:not(:disabled) {
   background: #512c20;
 }
 
 .botaoSecundario {
   color: #713b3d;
+  background: #f7f2ee;
+  border: 1px solid #eaded7;
+}
+
+.botaoSecundario:hover:not(:disabled) {
   background: #e9ddd8;
 }
 
-.botaoSecundario:hover {
-  background: #dfcec7;
-}
-
 .botaoExcluir {
-  color: #ffffff;
-  background: #a94f24;
+  color: #a0443e;
+  background: transparent;
+  border: 1px solid #eaded7;
 }
 
-.botaoExcluir:hover {
-  background: #873d1c;
+.botaoExcluir:hover:not(:disabled) {
+  background: #fbefed;
 }
 
-.botao:disabled {
-  opacity: 0.6;
+.botao:disabled,
+.botaoSecundario:disabled,
+.botaoExcluir:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
+}
+
+.botao:focus-visible,
+.botaoSecundario:focus-visible,
+.botaoExcluir:focus-visible,
+.botaoConclusao:focus-visible,
+.botaoFoto:focus-visible,
+.botaoMenuFoto:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 28%);
+  outline-offset: 2px;
 }
 
 .mensagemSucesso,
 .mensagemErro {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 
 .mensagemSucesso {
@@ -151,7 +192,7 @@
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -159,62 +200,56 @@
 
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+  grid-template-columns: minmax(0, 1fr) minmax(105px, 138px);
   grid-template-areas:
     "conteudo foto"
     "acoes foto";
-  align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding: 1.25rem 0;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(113, 59, 61, 0.14);
-  border-radius: 0;
+  align-items: start;
+  gap: 9px 13px;
+  padding: 15px 0;
+  border-top: 1px solid #eee8e2;
 }
 
 .conteudoEtapa {
   grid-area: conteudo;
   display: flex;
+  min-width: 0;
   align-items: flex-start;
-  gap: 0.65rem;
-}
-
-.descricao {
-  margin: 0.25rem 0 0;
-  color: #74665f;
-  font-size: 0.9rem;
-  line-height: 1.5;
+  gap: 10px;
 }
 
 .formularioConclusao {
   flex-shrink: 0;
+  margin: 0;
 }
 
 .botaoConclusao {
   display: flex;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
   padding: 0;
   background: transparent;
-  border: none;
+  border: 0;
   cursor: pointer;
 }
 
 .marcadorPendente,
 .marcadorConcluido {
   display: flex;
+  width: 21px;
+  height: 21px;
   align-items: center;
   justify-content: center;
-  width: 1.2rem;
-  height: 1.2rem;
-  border: 1px solid #713b3d;
-  border-radius: 4px;
+  border: 1.5px solid #a98d7d;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
 .marcadorConcluido {
-  color: #ffffff;
+  color: #fff;
   background: #626044;
   border-color: #626044;
 }
@@ -225,15 +260,25 @@
 
 .nomeEtapa,
 .nomeConcluido {
-  margin: 0;
+  margin: 2px 0 0;
   color: #512c20;
-  font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--fonte-texto);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .nomeConcluido {
-  color: #77736a;
+  color: #8a817a;
   text-decoration: line-through;
+}
+
+.descricao {
+  margin: 4px 0 0;
+  color: #7b716a;
+  font-size: 0.8rem;
+  line-height: 1.5;
 }
 
 .acoes {
@@ -241,85 +286,67 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 6px;
+  padding-left: 38px;
+}
+
+.acoes form {
+  margin: 0;
 }
 
 .listaVazia {
   margin: 0;
-  color: #74665f;
-  font-size: 0.95rem;
+  padding: 18px 14px;
+  color: #827870;
+  background: #fcfaf8;
+  border: 1px dashed #dfd4cb;
+  border-radius: 8px;
+  font-size: 0.84rem;
   line-height: 1.5;
-}
-
-@media (max-width: 700px) {
-  .secao {
-    padding: 1rem;
-  }
-
-  .cabecalho {
-    align-items: flex-start;
-  }
-
-  .titulo {
-    font-size: 1.2rem;
-  }
-
-  .item {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "conteudo"
-      "foto"
-      "acoes";
-    gap: 0.85rem;
-  }
-
-  .areaFotoEtapa {
-    max-width: 280px;
-  }
+  text-align: center;
 }
 
 .areaFotoEtapa {
   grid-area: foto;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
   min-width: 0;
-  padding-top: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
 }
 
 .fotoEtapa {
   display: block;
   width: 100%;
-  height: 150px;
+  height: 92px;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 7px;
 }
 
 .fotoEtapaVazia {
   display: flex;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-height: 120px;
   margin: 0;
-  padding: 1rem;
-  color: #74665f;
-  background: #e9ddd8;
-  border-radius: 8px;
-  font-size: 0.85rem;
+  padding: 7px;
+  color: #887b72;
+  background: #fbf9f6;
+  border: 1px dashed #e1d7cf;
+  border-radius: 7px;
+  font-size: 0.7rem;
   text-align: center;
 }
 
 .acoesFoto {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
+  gap: 4px;
 }
 
 .formularioFoto {
   display: inline-flex;
+  margin: 0;
 }
 
 .inputFoto {
@@ -327,21 +354,20 @@
 }
 
 .botaoFoto {
-  min-height: 34px;
-  padding: 0.4rem 0.65rem;
+  min-height: 28px;
+  padding: 4px 5px;
   color: #713b3d;
   background: transparent;
-  border: none;
-  border-radius: 6px;
+  border: 0;
+  border-radius: 5px;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease;
 }
 
 .botaoFoto:hover:not(:disabled) {
-  background: #e9ddd8;
+  background: #f5efeb;
 }
 
 .menuAcoesFoto {
@@ -350,12 +376,12 @@
 
 .botaoMenuFoto {
   display: flex;
+  width: 28px;
+  height: 28px;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
   color: #713b3d;
-  border-radius: 6px;
+  border-radius: 5px;
   cursor: pointer;
   list-style: none;
 }
@@ -365,20 +391,20 @@
 }
 
 .botaoMenuFoto:hover {
-  background: #e9ddd8;
+  background: #f5efeb;
 }
 
 .opcoesMenuFoto {
   position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
+  top: calc(100% + 5px);
+  right: 0;
   z-index: 10;
-  min-width: 130px;
+  min-width: 125px;
   padding: 5px;
-  background: #ffffff;
+  background: #fff;
   border: 1px solid #e9ddd8;
   border-radius: 7px;
-  box-shadow: 0 4px 12px rgba(81, 44, 32, 0.10);
+  box-shadow: 0 5px 15px rgb(81 44 32 / 10%);
 }
 
 .opcoesMenuFoto form {
@@ -387,45 +413,74 @@
 
 .opcoesMenuFoto .botaoExcluirFoto {
   width: 100%;
-  padding: 8px 10px;
-  color: #a94f24;
+  padding: 7px 8px;
+  color: #a0443e;
   background: transparent;
-  border: none;
+  border: 0;
   border-radius: 5px;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   text-align: left;
   cursor: pointer;
 }
 
 .opcoesMenuFoto .botaoExcluirFoto:hover:not(:disabled) {
-  background: #f5f2ed;
+  background: #fbefed;
 }
 
 .botaoFoto:disabled,
 .botaoExcluirFoto:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.botaoExcluirFoto {
-  color: #a94f24;
-  background: #e9ddd8;
-}
-
-.botaoExcluirFoto:hover {
-  background: #dfcec7;
-}
-
-.botaoFoto:disabled,
-.botaoExcluirFoto:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
 .ajudaFoto {
-  flex-basis: 100%;
   margin: 0;
-  color: #74665f;
-  font-size: 0.8rem;
+  color: #8a8078;
+  font-size: 0.67rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 560px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "conteudo"
+      "foto"
+      "acoes";
+    gap: 10px;
+  }
+
+  .areaFotoEtapa {
+    max-width: 210px;
+    padding-left: 38px;
+  }
+
+  .fotoEtapa {
+    height: 112px;
+  }
+
+  .acoes {
+    padding-left: 38px;
+  }
+}
+
+@media (max-width: 380px) {
+  .secao {
+    gap: 13px;
+  }
+
+  .cabecalho {
+    align-items: flex-start;
+  }
+
+  .titulo {
+    font-size: 1.12rem;
+  }
+
+  .botao,
+  .botaoSecundario,
+  .botaoExcluir {
+    font-size: 0.75rem;
+  }
 }

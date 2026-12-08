@@ -9,10 +9,7 @@ import FotoCapaProjeto from "./componentes/FotoCapaProjeto";
 import MateriaisProjeto from "./componentes/MateriaisProjeto";
 import EditarProjeto from "./componentes/EditarProjeto";
 import ExcluirProjeto from "./componentes/ExcluirProjeto";
-
-/* =====================================================
-   Helpers de formatação
-===================================================== */
+import ObservacoesProjeto from "./componentes/ObservacoesProjeto";
 
 function formatarStatus(status) {
   const mapa = {
@@ -41,27 +38,16 @@ function formatarDataHora(dataISO) {
   });
 }
 
-/* =====================================================
-   Página de detalhes do projeto — /inicio/projetos/[id]
-===================================================== */
-
 export default async function PaginaDetalhesProjeto({ params }) {
-  // Nesta versão do Next.js, params é uma Promise — await obrigatório.
   const { id } = await params;
-
   const supabase = await createClient();
 
-  // Verifica autenticação no servidor.
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/login");
-  }
+  if (!user) redirect("/login");
 
-  // Busca o projeto. O RLS já garante que só retorna projetos do usuário logado,
-  // mas filtramos também por usuario_id como defesa em profundidade.
   const { data: projeto, error } = await supabase
     .from("projetos")
     .select(
@@ -71,10 +57,7 @@ export default async function PaginaDetalhesProjeto({ params }) {
     .eq("usuario_id", user.id)
     .single();
 
-  // Projeto não encontrado ou não pertence ao usuário → 404.
-  if (error || !projeto) {
-    notFound();
-  }
+  if (error || !projeto) notFound();
 
   const { data: etapas, error: erroEtapas } = await supabase
     .from("etapas_projeto")
@@ -87,33 +70,24 @@ export default async function PaginaDetalhesProjeto({ params }) {
   }
 
   const etapasComFoto = await Promise.all(
-  (etapas ?? []).map(async (etapa) => {
-    if (!etapa.foto_url) {
-      return {
-        ...etapa,
-        fotoAssinada: null,
-      };
-    }
+    (etapas ?? []).map(async (etapa) => {
+      if (!etapa.foto_url) return { ...etapa, fotoAssinada: null };
 
-    const { data, error } = await supabase.storage
-      .from("fotos-projetos")
-      .createSignedUrl(etapa.foto_url, 3600);
+      const { data, error: erroFoto } = await supabase.storage
+        .from("fotos-projetos")
+        .createSignedUrl(etapa.foto_url, 3600);
 
-    if (error) {
-      console.error(
-        `Erro ao gerar URL da foto da etapa ${etapa.id}:`,
-        error.message
-      );
-    }
+      if (erroFoto) {
+        console.error(
+          `Erro ao gerar URL da foto da etapa ${etapa.id}:`,
+          erroFoto.message
+        );
+      }
 
-    return {
-      ...etapa,
-      fotoAssinada: data?.signedUrl ?? null,
-    };
-  })
-);
+      return { ...etapa, fotoAssinada: data?.signedUrl ?? null };
+    })
+  );
 
-  // Gera URL assinada para a foto (bucket privado), validade de 1 hora.
   let fotoAssinada = null;
   if (projeto.foto_url) {
     const { data } = await supabase.storage
@@ -131,96 +105,79 @@ export default async function PaginaDetalhesProjeto({ params }) {
       <CabecalhoPainel />
 
       <main className={styles.conteudo}>
-        {/* Navegação de retorno */}
-        <nav className={styles.navegacaoTopo} aria-label="Navegação de volta">
+        <nav className={styles.navegacaoTopo} aria-label="Navegação estrutural">
           <Link href="/inicio/projetos" className={styles.voltar}>
-            ← Voltar aos projetos
+            <span aria-hidden="true">←</span>
+            Voltar aos projetos
           </Link>
         </nav>
 
         <article className={styles.detalhe}>
-          <section className={styles.apresentacao}>
-            <div className={styles.areaCapa}>
-              <FotoCapaProjeto
-                projetoId={projeto.id}
-                fotoAssinada={fotoAssinada}
-                nomeProjeto={projeto.nome}
-              />
-            </div>
+          <div className={styles.gradeDetalhes}>
+            <div className={styles.colunaProjeto}>
+              <section className={`${styles.cartao} ${styles.cartaoApresentacao}`}>
+                <FotoCapaProjeto
+                  projetoId={projeto.id}
+                  fotoAssinada={fotoAssinada}
+                  nomeProjeto={projeto.nome}
+                />
 
-            <div className={styles.cabecalho}>
-              <div className={styles.cabecalhoMeta}>
-                <span className={styles.categoria}>{projeto.categoria}</span>
+                <div className={styles.informacoesProjeto}>
+                  <div className={styles.cabecalhoMeta}>
+                    <span className={styles.categoria}>{projeto.categoria}</span>
+                    <span
+                      className={`${styles.status} ${styles[projeto.status]}`}
+                      aria-label={`Status: ${statusLabel}`}
+                    >
+                      {statusLabel}
+                    </span>
+                  </div>
 
-                <span
-                  className={`${styles.status} ${styles[projeto.status]}`}
-                  aria-label={`Status: ${statusLabel}`}
-                >
-                  {statusLabel}
-                </span>
-              </div>
+                  <h1 className={styles.titulo}>{projeto.nome}</h1>
 
-              <h1 className={styles.titulo}>{projeto.nome}</h1>
+                  {dataInicio && (
+                    <p className={styles.dataApresentacao}>
+                      Iniciado em {dataInicio}
+                    </p>
+                  )}
 
-              {dataInicio && (
-                <p className={styles.dataApresentacao}>
-                  Iniciado em {dataInicio}
-                </p>
-              )}
-            </div>
-          </section>
+                  {dataCadastro && (
+                    <p className={styles.dataCadastro}>
+                      Cadastrado em {dataCadastro}
+                    </p>
+                  )}
 
-          <EditarProjeto
-            projeto={projeto}
-            fotoAssinada={fotoAssinada}
-          />
-
-          <ProgressoProjeto
-            projetoId={projeto.id}
-            progresso={projeto.progresso}
-          />
-
-          <EtapasProjeto
-            projetoId={projeto.id}
-            etapas={etapasComFoto}
-          />
-
-          <MateriaisProjeto projetoId={projeto.id} />
-
-          {/* ============================================
-              INFORMAÇÕES DETALHADAS
-          ============================================ */}
-          <div className={styles.informacoes}>
-            {/* Grade de campos */}
-            <dl className={styles.campos}>
-              {dataCadastro && (
-                <div className={styles.campo}>
-                  <dt className={styles.campoRotulo}>Cadastrado em</dt>
-                  <dd className={styles.campoValor}>{dataCadastro}</dd>
+                  <EditarProjeto projeto={projeto} />
                 </div>
-              )}
-            </dl>
+              </section>
 
-            {/* Observações */}
-            {projeto.observacoes && (
-              <div className={styles.observacoes}>
-                <h2 className={styles.observacoesTitulo}>Observações</h2>
-                <p className={styles.observacoesTexto}>{projeto.observacoes}</p>
+              <section className={`${styles.cartao} ${styles.cartaoObservacoes}`}>
+                <ObservacoesProjeto projeto={projeto} />
+              </section>
+            </div>
+
+            <div className={styles.colunaGestao}>
+              <div className={`${styles.cartao} ${styles.cartaoProgresso}`}>
+                <ProgressoProjeto
+                  projetoId={projeto.id}
+                  progresso={projeto.progresso}
+                />
               </div>
-            )}
-          </div>
 
-          {/* ============================================
-              RODAPÉ DO ARTIGO — link de volta
-          ============================================ */}
-          <div className={styles.acoes}>
-            <Link href="/inicio/projetos" className={styles.botaoVoltar}>
-              ← Voltar à listagem
-            </Link>
+              <div className={`${styles.cartao} ${styles.cartaoEtapas}`}>
+                <EtapasProjeto
+                  projetoId={projeto.id}
+                  etapas={etapasComFoto}
+                />
+              </div>
+
+              <div className={`${styles.cartao} ${styles.cartaoMateriais}`}>
+                <MateriaisProjeto projetoId={projeto.id} />
+              </div>
+            </div>
           </div>
 
           <ExcluirProjeto projetoId={projeto.id} />
-
         </article>
       </main>
     </div>
