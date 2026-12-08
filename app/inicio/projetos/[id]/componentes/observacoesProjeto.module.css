@@ -1,0 +1,151 @@
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cabecalho h2 {
+  margin: 0;
+  color: #512c20;
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+}
+
+.cabecalho span {
+  display: block;
+  margin-top: 4px;
+  color: #8a8078;
+  font-size: 0.76rem;
+}
+
+.botaoEditar {
+  min-height: 34px;
+  padding: 6px 10px;
+  color: #713b3d;
+  background: transparent;
+  border: 1px solid #e6d9d1;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botaoEditar:hover {
+  background: #f7f2ee;
+}
+
+.texto,
+.vazio {
+  margin: 0;
+  color: #5f554e;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.vazio {
+  color: #857b73;
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.formulario label {
+  color: #5c4d44;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.formulario textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 10px 11px;
+  color: #512c20;
+  background: #fff;
+  border: 1px solid #ded3ca;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.88rem;
+  resize: vertical;
+}
+
+.formulario textarea:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 22%);
+  border-color: #a94f24;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 3px;
+}
+
+.botaoSalvar,
+.botaoCancelar {
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botaoSalvar {
+  color: #fff;
+  background: #713b3d;
+  border: 1px solid #713b3d;
+}
+
+.botaoSalvar:hover:not(:disabled) {
+  background: #512c20;
+}
+
+.botaoCancelar {
+  color: #62534b;
+  background: #fff;
+  border: 1px solid #ded3ca;
+}
+
+.botaoCancelar:hover:not(:disabled) {
+  background: #f5f2ed;
+}
+
+.botaoSalvar:disabled,
+.botaoCancelar:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sucesso,
+.erro {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.sucesso {
+  color: #426344;
+}
+
+.erro {
+  color: #a33333;
+}
+
+.botaoEditar:focus-visible,
+.botaoSalvar:focus-visible,
+.botaoCancelar:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 28%);
+  outline-offset: 2px;
+}

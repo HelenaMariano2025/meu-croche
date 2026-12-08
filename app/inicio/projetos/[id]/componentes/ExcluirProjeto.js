@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { excluirProjeto } from "@/app/actions/projetoActions";
 import styles from "./excluirProjeto.module.css";
@@ -11,11 +10,33 @@ export default function ExcluirProjeto({ projetoId }) {
   const [mensagem, setMensagem] = useState("");
   const [pendente, iniciarTransicao] = useTransition();
   const router = useRouter();
+  const botaoCancelarRef = useRef(null);
+  const botaoAbrirRef = useRef(null);
+
+  useEffect(() => {
+    if (!confirmando) return;
+
+    botaoCancelarRef.current?.focus();
+
+    function tratarTecla(evento) {
+      if (evento.key === "Escape" && !pendente) {
+        setConfirmando(false);
+      }
+    }
+
+    document.addEventListener("keydown", tratarTecla);
+    return () => document.removeEventListener("keydown", tratarTecla);
+  }, [confirmando, pendente]);
+
+  function fecharConfirmacao() {
+    setConfirmando(false);
+    setMensagem("");
+    requestAnimationFrame(() => botaoAbrirRef.current?.focus());
+  }
 
   function confirmarExclusao() {
     iniciarTransicao(async () => {
       const resultado = await excluirProjeto(projetoId);
-
       setMensagem(resultado.message);
 
       if (resultado.success) {
@@ -27,8 +48,13 @@ export default function ExcluirProjeto({ projetoId }) {
 
   return (
     <section className={styles.secao}>
-      {!confirmando ? (
+      <div className={styles.cabecalho}>
+        <div>
+          <h2>Zona de perigo</h2>
+          <p>A exclusão remove o projeto e os dados relacionados permanentemente.</p>
+        </div>
         <button
+          ref={botaoAbrirRef}
           type="button"
           className={styles.botaoExcluir}
           onClick={() => {
@@ -38,46 +64,52 @@ export default function ExcluirProjeto({ projetoId }) {
         >
           Excluir projeto
         </button>
-      ) : (
-        <div className={styles.confirmacao}>
-          <h2>Excluir este projeto?</h2>
-
-          <p>
-            Essa ação é permanente. O projeto, suas etapas, registros do
-            diário e demais informações relacionadas serão excluídos.
-          </p>
-
-          <p>As fotos armazenadas também serão removidas.</p>
-
-          <div className={styles.acoes}>
-            <button
-              type="button"
-              className={styles.botaoConfirmar}
-              onClick={confirmarExclusao}
-              disabled={pendente}
-            >
-              {pendente ? "Excluindo..." : "Sim, excluir projeto"}
-            </button>
-
-            <button
-              type="button"
-              className={styles.botaoCancelar}
-              onClick={() => {
-                setConfirmando(false);
-                setMensagem("");
-              }}
-              disabled={pendente}
-            >
-              Cancelar
-            </button>
-          </div>
-        </div>
-      )}
+      </div>
 
       {mensagem && (
         <p className={styles.mensagem} role="alert">
           {mensagem}
         </p>
+      )}
+
+      {confirmando && (
+        <div className={styles.fundoModal}>
+          <section
+            className={styles.modal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-confirmacao-exclusao"
+            aria-describedby="descricao-confirmacao-exclusao"
+          >
+            <span className={styles.iconeAlerta} aria-hidden="true">!</span>
+            <h2 id="titulo-confirmacao-exclusao">Excluir este projeto?</h2>
+            <p id="descricao-confirmacao-exclusao">
+              Essa ação é permanente. O projeto, suas etapas, registros do
+              diário e demais informações relacionadas serão excluídos.
+            </p>
+            <p>As fotos armazenadas também serão removidas.</p>
+
+            <div className={styles.acoes}>
+              <button
+                type="button"
+                className={styles.botaoConfirmar}
+                onClick={confirmarExclusao}
+                disabled={pendente}
+              >
+                {pendente ? "Excluindo..." : "Sim, excluir projeto"}
+              </button>
+              <button
+                ref={botaoCancelarRef}
+                type="button"
+                className={styles.botaoCancelar}
+                onClick={fecharConfirmacao}
+                disabled={pendente}
+              >
+                Cancelar
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </section>
   );

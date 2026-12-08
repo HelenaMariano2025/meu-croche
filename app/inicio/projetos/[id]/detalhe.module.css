@@ -1,336 +1,233 @@
-/* =========================================================
-   detalhe.module.css — Página de detalhes de um projeto
-   Meu Crochê — /inicio/projetos/[id]
-   ========================================================= */
-
-/* --- Estrutura geral --- */
 .pagina {
-  display: flex;
-  flex-direction: column;
   min-height: 100vh;
-  background-color: var(--cor-creme);
+  background: var(--cor-creme, #f5f2ed);
 }
 
 .conteudo {
-  flex: 1;
-  width: 100%;
-  max-width: 1200px;
+  width: min(100% - 48px, 960px);
   margin: 0 auto;
-  padding: 32px 40px 80px;
+  padding: 34px 0 64px;
 }
 
-/* --- Navegação de retorno --- */
 .navegacaoTopo {
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .voltar {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  color: var(--cor-vinho);
-  font-size: 0.875rem;
+  gap: 9px;
+  color: #713b3d;
+  font-size: 0.9rem;
   font-weight: 600;
-  text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 180ms ease;
 }
 
 .voltar:hover {
-  color: var(--cor-marrom);
+  color: #512c20;
 }
 
-/* =========================================================
-   ARTIGO PRINCIPAL
-   ========================================================= */
+.voltar:focus-visible {
+  outline: 3px solid #a94f24;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 
 .detalhe {
-  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 36px;
 }
 
-/* =========================================================
-   FOTO DE CAPA
-   ========================================================= */
-
-.fotoCapa {
-  width: 100%;
-  height: 380px;
-  overflow: hidden;
-  background-color: var(--cor-rosa-antigo);
+.gradeDetalhes {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: 22px;
 }
 
-.fotoCapaImagem {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
+.colunaProjeto,
+.colunaGestao {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
 }
 
-/* Estado sem foto */
-.fotoCapaVazia {
-  width: 100%;
-  height: 240px;
+.cartao {
+  min-width: 0;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e8dfd7;
+  border-radius: 15px;
+  box-shadow: 0 3px 12px rgb(81 44 32 / 4%);
+}
+
+.cartaoApresentacao {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  background-color: var(--cor-creme);
-  border-bottom: 1px solid var(--cor-rosa-antigo);
-  color: rgba(81, 44, 32, 0.25);
+  gap: 22px;
 }
 
-.fotoCapaIcone {
-  width: 72px;
-  height: 72px;
-}
-
-.fotoCapaVaziaTexto {
-  font-family: var(--fonte-texto);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* =========================================================
-   CABEÇALHO DO PROJETO
-   ========================================================= */
-
-.cabecalho {
-  padding: 2rem 2rem 0;
+.informacoesProjeto {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .cabecalhoMeta {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
   flex-wrap: wrap;
+  gap: 9px;
 }
 
-/* Badge de categoria */
 .categoria {
-  font-family: var(--fonte-texto);
-  font-size: 0.72rem;
+  color: #8b543a;
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--cor-terracota);
 }
 
-/* Badge de status */
 .status {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-family: var(--fonte-texto);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .nao_iniciado {
-  background-color: #f0ece7;
-  color: var(--cor-marrom);
+  color: #67584e;
+  background: #eee9e3;
 }
 
 .em_andamento {
-  background-color: #f5e9df;
-  color: var(--cor-terracota);
+  color: #81501b;
+  background: #f7edda;
 }
 
 .concluido {
-  background-color: #e9eddf;
-  color: var(--cor-oliva);
+  color: #4c633d;
+  background: #eaf0e3;
 }
 
-/* Título do projeto */
 .titulo {
+  color: #512c20;
   font-family: var(--fonte-titulo);
-  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-size: clamp(1.8rem, 3vw, 2.15rem);
   font-weight: 700;
-  color: var(--cor-marrom);
-  line-height: 1.2;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
 }
 
-/* =========================================================
-   INFORMAÇÕES DETALHADAS
-   ========================================================= */
+.dataApresentacao,
+.dataCadastro {
+  margin: 0;
+  color: #746b64;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
 
-.informacoes {
-  padding: 0 2rem;
+.dataCadastro {
+  padding-top: 10px;
+  border-top: 1px solid #eee8e2;
+  width: 100%;
+  font-size: 0.82rem;
+}
+
+.cartaoObservacoes {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 14px;
 }
 
-.campos {
+.tituloSecao {
   display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid rgba(113, 59, 61, 0.12);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.campoRotulo {
-  font-family: var(--fonte-texto);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(81, 44, 32, 0.45);
-}
-
-.campoValor {
-  font-family: var(--fonte-texto);
-  font-size: 0.95rem;
-  color: var(--cor-marrom);
-  line-height: 1.4;
-}
-
-/* Bloco de observações */
-.observacoes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.observacoesTitulo {
+.tituloSecao h2 {
+  margin: 0;
+  color: #512c20;
   font-family: var(--fonte-titulo);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--cor-marrom);
+  font-size: 1.2rem;
 }
 
-.observacoesTexto {
-  font-family: var(--fonte-texto);
-  font-size: 0.95rem;
-  color: #6b4a3a;
-  line-height: 1.75;
+.tituloSecao span {
+  color: #8a8078;
+  font-size: 0.78rem;
+}
+
+.observacoesTexto,
+.observacoesVazias {
+  margin: 0;
+  color: #5f554e;
+  font-size: 0.94rem;
+  line-height: 1.7;
   white-space: pre-wrap;
 }
 
-/* =========================================================
-   AÇÕES — rodapé do artigo
-   ========================================================= */
-
-.acoes {
-  padding: 1rem 2rem 1.5rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
+.observacoesVazias {
+  color: #857b73;
 }
 
-.botaoVoltar {
-  font-family: var(--fonte-texto);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--cor-vinho);
-  text-decoration: none;
-  transition: color 0.2s ease;
+.cartaoProgresso,
+.cartaoEtapas,
+.cartaoMateriais {
+  padding: 22px;
 }
 
-.botaoVoltar:hover {
-  color: var(--cor-marrom);
-}
-
-/* =========================================================
-   RESPONSIVIDADE
-   ========================================================= */
-
-@media (max-width: 768px) {
+@media (max-width: 760px) {
   .conteudo {
-    padding: 32px 20px 60px;
+    width: min(100% - 32px, 620px);
+    padding: 26px 0 48px;
   }
 
-  .fotoCapa {
-    height: 260px;
+  .gradeDetalhes {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 
-  .cabecalho {
-    padding: 1.5rem 1.5rem 0;
+  .colunaProjeto,
+  .colunaGestao {
+    gap: 18px;
   }
 
-  .informacoes {
-    padding: 1.25rem 1.5rem;
+  .cartao {
+    padding: 20px;
   }
 
-  .acoes {
-    padding: 1.25rem 1.5rem 1.75rem;
+  .cartaoApresentacao {
+    gap: 18px;
+  }
+
+  .titulo {
+    font-size: clamp(1.7rem, 7vw, 2rem);
   }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 420px) {
   .conteudo {
-    padding: 24px 16px 48px;
+    width: min(100% - 24px, 620px);
+    padding-top: 20px;
   }
 
-  .fotoCapa {
-    height: 220px;
+  .cartao,
+  .cartaoProgresso,
+  .cartaoEtapas,
+  .cartaoMateriais {
+    padding: 16px;
+    border-radius: 12px;
   }
 
-  .fotoCapaVazia {
-    height: 180px;
-  }
-
-  .cabecalho {
-    padding: 1.25rem 1.25rem 0;
-  }
-
-  .informacoes {
-    padding: 1rem 1.25rem;
-    gap: 1.5rem;
-  }
-
-  .acoes {
-    padding: 1rem 1.25rem 1.5rem;
-  }
-
-  .campos {
-    grid-template-columns: 1fr;
-  }
-}
-
-.apresentacao {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
-  align-items: center;
-  gap: 2rem;
-  padding: 1.5rem;
-}
-
-.areaCapa {
-  min-width: 0;
-}
-
-.apresentacao .cabecalho {
-  justify-content: center;
-  padding: 0;
-}
-
-.dataApresentacao {
-  margin: 0.25rem 0 0;
-  color: #74665f;
-  font-family: var(--fonte-texto);
-  font-size: 0.9rem;
-}
-
-@media (max-width: 768px) {
-  .apresentacao {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 1rem 0;
+  .detalhe {
+    gap: 28px;
   }
 }

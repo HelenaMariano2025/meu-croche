@@ -46,7 +46,7 @@
 .navegacao {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.4rem;
   margin-left: auto;
 }
 
@@ -56,14 +56,21 @@
   font-weight: 400;
   color: rgba(233, 221, 216, 0.75);
   letter-spacing: 0.04em;
-  padding: 0.4rem 0.75rem;
-  border-radius: 3px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 7px;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
 
 .linkNav:hover {
   color: var(--cor-creme);
   background-color: rgba(255, 255, 255, 0.06);
+}
+
+.linkNav:focus-visible,
+.botaoSair:focus-visible,
+.menuIcone:focus-visible {
+  outline: 2px solid #e6a56e;
+  outline-offset: 3px;
 }
 
 .linkNavAtivo {

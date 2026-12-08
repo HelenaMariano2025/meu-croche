@@ -7,6 +7,8 @@ import styles from "./CabecalhoPainel.module.css";
 
 export default function CabecalhoPainel() {
   const caminhoAtual = usePathname();
+  const projetosAtivo = caminhoAtual.startsWith("/inicio/projetos");
+  const materiaisAtivo = caminhoAtual.startsWith("/inicio/materiais");
   return (
     <header className={styles.cabecalho}>
       <div className={styles.container}>
@@ -21,14 +23,19 @@ export default function CabecalhoPainel() {
           <Link href="/inicio" className={styles.linkNav}>
             Início
           </Link>
-          <Link href="/inicio/projetos" className={styles.linkNav}>
+          <Link
+            href="/inicio/projetos"
+            className={`${styles.linkNav} ${projetosAtivo ? styles.linkNavAtivo : ""}`}
+            aria-current={projetosAtivo ? "page" : undefined}
+          >
             Projetos
           </Link>
           <Link
             href="/inicio/materiais"
             className={`${styles.linkNav} ${
-              caminhoAtual === "/inicio/materiais" ? styles.linkNavAtivo : ""
+              materiaisAtivo ? styles.linkNavAtivo : ""
             }`}
+            aria-current={materiaisAtivo ? "page" : undefined}
           >
             Materiais
           </Link>
@@ -83,8 +90,20 @@ export default function CabecalhoPainel() {
         </label>
         <div className={styles.menuMobile}>
           <Link href="/inicio" className={styles.linkNav}>Início</Link>
-          <Link href="/inicio/projetos" className={styles.linkNav}>Projetos</Link>
-          <Link href="/inicio/materiais" className={styles.linkNav}>Materiais</Link>
+          <Link
+            href="/inicio/projetos"
+            className={`${styles.linkNav} ${projetosAtivo ? styles.linkNavAtivo : ""}`}
+            aria-current={projetosAtivo ? "page" : undefined}
+          >
+            Projetos
+          </Link>
+          <Link
+            href="/inicio/materiais"
+            className={`${styles.linkNav} ${materiaisAtivo ? styles.linkNavAtivo : ""}`}
+            aria-current={materiaisAtivo ? "page" : undefined}
+          >
+            Materiais
+          </Link>
           <Link href="/inicio/calculadoras" className={styles.linkNav}>Calculadoras</Link>
           <Link href="/inicio/biblioteca" className={styles.linkNav}>Biblioteca</Link>
           <div className={styles.menuMobileDivisor} />
