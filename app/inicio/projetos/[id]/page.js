@@ -11,6 +11,7 @@ import EditarProjeto from "./componentes/EditarProjeto";
 import ExcluirProjeto from "./componentes/ExcluirProjeto";
 import ObservacoesProjeto from "./componentes/ObservacoesProjeto";
 import DiarioProjeto from "./componentes/DiarioProjeto";
+import { calcularDiasTrabalho } from "@/lib/diasTrabalho.mjs";
 
 function formatarStatus(status) {
   const mapa = {
@@ -61,7 +62,7 @@ export default async function PaginaDetalhesProjeto({ params }) {
   const { data: projeto, error } = await supabase
     .from("projetos")
     .select(
-      "id, nome, categoria, status, data_inicio, observacoes, foto_url, progresso, criado_em, atualizado_em"
+      "id, nome, categoria, status, data_inicio, data_conclusao, dias_trabalho_manual, observacoes, foto_url, progresso, criado_em, atualizado_em"
     )
     .eq("id", id)
     .eq("usuario_id", user.id)
@@ -121,6 +122,13 @@ export default async function PaginaDetalhesProjeto({ params }) {
   const dataInicio = formatarData(projeto.data_inicio);
   const dataCadastro = formatarDataHora(projeto.criado_em);
 
+  const resultadoDiasTrabalho = calcularDiasTrabalho({
+    status: projeto.status,
+    dataInicio: projeto.data_inicio,
+    dataConclusao: projeto.data_conclusao,
+    diasManual: projeto.dias_trabalho_manual,
+  });
+
   return (
     <div className={styles.pagina}>
       <CabecalhoPainel nomeUsuario={primeiroNome} />
@@ -162,13 +170,40 @@ export default async function PaginaDetalhesProjeto({ params }) {
                     </p>
                   )}
 
+                  <p className={styles.dataApresentacao}>
+                    Dias de trabalho:{" "}
+                    <strong>
+                      {resultadoDiasTrabalho.dias === null
+                        ? "Não disponível"
+                        : `${resultadoDiasTrabalho.dias} ${
+                            resultadoDiasTrabalho.dias === 1 ? "dia" : "dias"
+                          }`}
+                    </strong>
+                    {resultadoDiasTrabalho.origem === "manual" &&
+                      " (informado manualmente)"}
+                    {resultadoDiasTrabalho.origem === "automatico" &&
+                      " (calculado pelo período)"}
+                  </p>
+
                   {dataCadastro && (
                     <p className={styles.dataCadastro}>
                       Cadastrado em {dataCadastro}
                     </p>
                   )}
 
-                  <EditarProjeto projeto={projeto} />
+                  <EditarProjeto
+                    key={JSON.stringify([
+                      projeto.id,
+                      projeto.nome,
+                      projeto.categoria,
+                      projeto.status,
+                      projeto.data_inicio,
+                      projeto.data_conclusao,
+                      projeto.dias_trabalho_manual,
+                      projeto.observacoes,
+                    ])}
+                    projeto={projeto}
+                  />
                 </div>
               </section>
 

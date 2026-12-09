@@ -11,6 +11,7 @@ const estadoInicial = {
 
 export default function EditarProjeto({ projeto }) {
   const [editando, setEditando] = useState(false);
+  const [statusSelecionado, setStatusSelecionado] = useState(projeto.status);
   const editarAction = editarProjeto.bind(null, projeto.id);
   const [estado, formAction, pendente] = useActionState(
     editarAction,
@@ -68,7 +69,8 @@ export default function EditarProjeto({ projeto }) {
               <select
                 id="statusProjeto"
                 name="status"
-                defaultValue={projeto.status}
+                value={statusSelecionado}
+                onChange={(evento) => setStatusSelecionado(evento.target.value)}
                 required
               >
                 <option value="nao_iniciado">Não iniciado</option>
@@ -86,6 +88,37 @@ export default function EditarProjeto({ projeto }) {
               type="date"
               defaultValue={projeto.data_inicio ?? ""}
             />
+          </div>
+
+          <div className={styles.campo}>
+            <label htmlFor="dataConclusaoProjeto">Data de conclusão</label>
+            <input
+              id="dataConclusaoProjeto"
+              name="data_conclusao"
+              type="date"
+              defaultValue={projeto.data_conclusao ?? ""}
+              disabled={statusSelecionado !== "concluido"}
+            />
+            <small>
+              Preencha quando a produção estiver concluída.
+            </small>
+          </div>
+
+          <div className={styles.campo}>
+            <label htmlFor="diasTrabalhoManual">Dias de trabalho (manual)</label>
+            <input
+              id="diasTrabalhoManual"
+              name="dias_trabalho_manual"
+              type="number"
+              min="0"
+              step="1"
+              defaultValue={projeto.dias_trabalho_manual ?? ""}
+              placeholder="Automático"
+            />
+            <small>
+              Deixe vazio para utilizar a quantidade calculada pelas datas.
+              Um valor informado manualmente terá prioridade.
+            </small>
           </div>
 
           {estado.message && (
