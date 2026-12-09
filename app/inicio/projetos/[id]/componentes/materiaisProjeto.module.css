@@ -326,3 +326,177 @@
   font-size: 0.82rem;
   line-height: 1.5;
 }
+
+/* Calculadora de preço de venda */
+.calculadoraLucro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 16px;
+  background: #fcfaf8;
+  border: 1px solid #eaded7;
+  border-radius: 10px;
+}
+
+.calculadoraLucro > div:first-child h3 {
+  margin: 0;
+  color: #512c20;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.descricaoCalculadora {
+  margin: 6px 0 0;
+  color: #7b716a;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.formularioLucro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.campoLucro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  color: #5c4d44;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.campoLucro select,
+.campoLucro input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 8px 10px;
+  color: #512c20;
+  background: #fff;
+  border: 1px solid #ded3ca;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+
+.campoLucro select:focus-visible,
+.campoLucro input:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 22%);
+  border-color: #a94f24;
+}
+
+.botaoSalvarLucro {
+  grid-column: 1 / -1;
+  min-height: 40px;
+  padding: 9px 14px;
+  color: #fff;
+  background: #713b3d;
+  border: 1px solid #713b3d;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.botaoSalvarLucro:hover:not(:disabled) {
+  background: #512c20;
+}
+
+.botaoSalvarLucro:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.botaoSalvarLucro:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 28%);
+  outline-offset: 2px;
+}
+
+.ajudaLucro {
+  margin: -4px 0 0;
+  color: #827870;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.resumoVenda {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+  background: #f8f3ef;
+  border: 1px solid #eaded7;
+  border-radius: 9px;
+}
+
+.resumoVenda h4 {
+  margin: 0;
+  color: #512c20;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.linhaResumoVenda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #5c4d44;
+  font-size: 0.84rem;
+}
+
+.linhaResumoVenda strong {
+  color: #713b3d;
+  text-align: right;
+}
+
+.precoFinal {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid #dfd0c7;
+  color: #512c20;
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.precoFinal strong {
+  color: #713b3d;
+  font-family: var(--fonte-titulo);
+  font-size: 1.45rem;
+  font-weight: 750;
+}
+
+.mensagemPreco {
+  margin: 0;
+  color: #81501b;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 380px) {
+  .formularioLucro {
+    grid-template-columns: 1fr;
+  }
+
+  .botaoSalvarLucro {
+    grid-column: auto;
+  }
+
+  .linhaResumoVenda {
+    align-items: flex-start;
+  }
+}
