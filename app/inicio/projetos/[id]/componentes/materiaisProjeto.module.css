@@ -279,3 +279,50 @@
     justify-content: flex-start;
   }
 }
+
+.custoMaterial {
+  color: #713b3d !important;
+  font-weight: 650;
+}
+
+.resumoCustos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 15px;
+  background: #f8f3ef;
+  border: 1px solid #eaded7;
+  border-radius: 9px;
+}
+
+.resumoCustos h3 {
+  margin: 0;
+  color: #512c20;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.custoTotal {
+  margin: 0;
+  color: #5c4d44;
+  font-size: 0.9rem;
+}
+
+.custoTotal strong {
+  color: #713b3d;
+  font-size: 1.05rem;
+}
+
+.custoIncompleto {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.custoIncompleto p {
+  margin: 0;
+  color: #81501b;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}

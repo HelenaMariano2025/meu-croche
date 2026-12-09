@@ -11,10 +11,22 @@ import {
 } from "@/app/actions/projetoMaterialActions";
 import styles from "./materiaisProjeto.module.css";
 
+function formatarMoeda(valor) {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  }).format(valor);
+}
+
 export default function MateriaisProjeto({ projetoId }) {
   const router = useRouter();
   const [materiaisDisponiveis, setMateriaisDisponiveis] = useState([]);
   const [materiaisProjeto, setMateriaisProjeto] = useState([]);
+  const [resumoCustos, setResumoCustos] = useState({
+    custoTotal: 0,
+    custoTotalCompleto: true,
+    quantidadeMateriaisSemCusto: 0,
+  });
   const [materialSelecionado, setMaterialSelecionado] = useState("");
   const [quantidade, setQuantidade] = useState("");
   const [quantidadesEditadas, setQuantidadesEditadas] = useState({});
@@ -22,7 +34,7 @@ export default function MateriaisProjeto({ projetoId }) {
   const [carregando, setCarregando] = useState(true);
   const [iniciandoTransicao, iniciarTransicao] = useTransition();
 
-    const buscarMateriais = useCallback(async () => {
+  const buscarMateriais = useCallback(async () => {
     return Promise.all([
       listarMateriaisDisponiveis(),
       listarMateriaisProjeto(projetoId),
@@ -33,7 +45,14 @@ export default function MateriaisProjeto({ projetoId }) {
     const [disponiveis, vinculados] = await buscarMateriais();
 
     if (disponiveis.success) setMateriaisDisponiveis(disponiveis.materiais);
-    if (vinculados.success) setMateriaisProjeto(vinculados.materiais);
+    if (vinculados.success) {
+      setMateriaisProjeto(vinculados.materiais);
+      setResumoCustos({
+        custoTotal: vinculados.custoTotal,
+        custoTotalCompleto: vinculados.custoTotalCompleto,
+        quantidadeMateriaisSemCusto: vinculados.quantidadeMateriaisSemCusto,
+      });
+    }
     setCarregando(false);
   }, [buscarMateriais]);
 
@@ -46,7 +65,14 @@ export default function MateriaisProjeto({ projetoId }) {
       if (!ativo) return;
 
       if (disponiveis.success) setMateriaisDisponiveis(disponiveis.materiais);
-      if (vinculados.success) setMateriaisProjeto(vinculados.materiais);
+      if (vinculados.success) {
+        setMateriaisProjeto(vinculados.materiais);
+        setResumoCustos({
+          custoTotal: vinculados.custoTotal,
+          custoTotalCompleto: vinculados.custoTotalCompleto,
+          quantidadeMateriaisSemCusto: vinculados.quantidadeMateriaisSemCusto,
+        });
+      }
       setCarregando(false);
     }
 
@@ -211,6 +237,11 @@ export default function MateriaisProjeto({ projetoId }) {
                       {material.categoria} · Estoque atual: {material.quantidade}{" "}
                       {material.unidade}
                     </p>
+                    <p className={styles.custoMaterial}>
+                      {vinculo.custoCalculado !== null
+                        ? `Custo utilizado: ${formatarMoeda(vinculo.custoCalculado)}`
+                        : vinculo.motivoCustoIndisponivel}
+                    </p>
                   </div>
 
                   <label className={styles.quantidadeEditavel}>
@@ -255,6 +286,32 @@ export default function MateriaisProjeto({ projetoId }) {
               );
             })}
           </ul>
+        )}
+
+        {!carregando && materiaisProjeto.length > 0 && (
+          <div className={styles.resumoCustos} aria-live="polite">
+            <h3>Resumo dos custos</h3>
+
+            {resumoCustos.custoTotalCompleto ? (
+              <p className={styles.custoTotal}>
+                Custo total dos materiais:{" "}
+                <strong>{formatarMoeda(resumoCustos.custoTotal)}</strong>
+              </p>
+            ) : (
+              <div className={styles.custoIncompleto}>
+                <p>
+                  Não foi possível calcular o custo total de todos os materiais.
+                </p>
+                <p>
+                  {resumoCustos.quantidadeMateriaisSemCusto}{" "}
+                  {resumoCustos.quantidadeMateriaisSemCusto === 1
+                    ? "material precisa"
+                    : "materiais precisam"}{" "}
+                  de informações de preço ou embalagem.
+                </p>
+              </div>
+            )}
+          </div>
         )}
       </div>
     </section>
