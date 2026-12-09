@@ -194,6 +194,7 @@ export default async function PaginaDetalhesProjeto({ params }) {
 
               <div className={`${styles.cartao} ${styles.cartaoEtapas}`}>
                 <EtapasProjeto
+                  key={JSON.stringify(etapasComFoto)}
                   projetoId={projeto.id}
                   etapas={etapasComFoto}
                 />

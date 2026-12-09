@@ -294,6 +294,70 @@ textarea.campo {
   margin: 0;
 }
 
+.controlesOrdem {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: #fbf8f5;
+  border: 1px solid #eee5df;
+  border-radius: 7px;
+}
+
+.botaoOrdem,
+.botaoArrastar {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #713b3d;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.botaoOrdem {
+  cursor: pointer;
+}
+
+.botaoArrastar {
+  font-size: 1.2rem;
+  cursor: grab;
+}
+
+.botaoArrastar:active {
+  cursor: grabbing;
+}
+
+.botaoOrdem:hover:not(:disabled),
+.botaoArrastar:hover:not(:disabled) {
+  background: #eee5df;
+}
+
+.botaoOrdem:disabled,
+.botaoArrastar:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.botaoOrdem:focus-visible,
+.botaoArrastar:focus-visible {
+  outline: 3px solid rgb(169 79 36 / 28%);
+  outline-offset: 2px;
+}
+
+.mensagemOrdem {
+  margin: 0;
+  color: #713b3d;
+  font-size: 0.8rem;
+}
+
+
 .listaVazia {
   margin: 0;
   padding: 18px 14px;
