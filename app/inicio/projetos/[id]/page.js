@@ -10,6 +10,7 @@ import MateriaisProjeto from "./componentes/MateriaisProjeto";
 import EditarProjeto from "./componentes/EditarProjeto";
 import ExcluirProjeto from "./componentes/ExcluirProjeto";
 import ObservacoesProjeto from "./componentes/ObservacoesProjeto";
+import DiarioProjeto from "./componentes/DiarioProjeto";
 
 function formatarStatus(status) {
   const mapa = {
@@ -76,6 +77,17 @@ export default async function PaginaDetalhesProjeto({ params }) {
 
   if (erroEtapas) {
     console.error("Erro ao buscar etapas:", erroEtapas.message);
+  }
+
+  const { data: registrosDiario, error: erroDiario } = await supabase
+    .from("diario_projeto")
+    .select("id, titulo, descricao, data_registro, criado_em, atualizado_em")
+    .eq("projeto_id", id)
+    .order("data_registro", { ascending: false })
+    .order("criado_em", { ascending: false });
+
+  if (erroDiario) {
+    console.error("Erro ao buscar registros do diário:", erroDiario.message);
   }
 
   const etapasComFoto = await Promise.all(
@@ -163,6 +175,13 @@ export default async function PaginaDetalhesProjeto({ params }) {
               <section className={`${styles.cartao} ${styles.cartaoObservacoes}`}>
                 <ObservacoesProjeto projeto={projeto} />
               </section>
+
+              <div className={styles.cartao}>
+                <DiarioProjeto
+                  projetoId={projeto.id}
+                  registros={registrosDiario ?? []}
+                />
+              </div>
             </div>
 
             <div className={styles.colunaGestao}>

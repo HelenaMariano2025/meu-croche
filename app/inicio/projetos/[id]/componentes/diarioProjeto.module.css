@@ -1,0 +1,266 @@
+.secao {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cabecalho h2 {
+  margin: 0;
+  color: #512c20;
+  font-family: var(--fonte-titulo);
+  font-size: 1.2rem;
+}
+
+.cabecalho span,
+.tituloLista span {
+  color: #8a8078;
+  font-size: 0.78rem;
+}
+
+.formulario,
+.formularioEdicao {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.campo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo label,
+.formularioEdicao label {
+  color: #5f554e;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.campo input,
+.campo textarea,
+.formularioEdicao input,
+.formularioEdicao textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  color: #51443c;
+  background: #fffdfb;
+  border: 1px solid #ded4ca;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.campo textarea,
+.formularioEdicao textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.campo input:focus,
+.campo textarea:focus,
+.formularioEdicao input:focus,
+.formularioEdicao textarea:focus {
+  outline: 2px solid #b98260;
+  outline-offset: 2px;
+  border-color: #9b684d;
+}
+
+.botaoAdicionar,
+.botaoSalvar,
+.botaoCancelar,
+.botaoEditar,
+.botaoExcluir {
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.botaoAdicionar,
+.botaoSalvar {
+  align-self: flex-start;
+  color: #fff;
+  background: #81513b;
+}
+
+.botaoEditar {
+  color: #81513b;
+  background: #f3e9e1;
+}
+
+.botaoExcluir {
+  color: #963f35;
+  background: #f8e9e6;
+}
+
+.botaoCancelar {
+  color: #67584e;
+  background: #eee9e3;
+}
+
+.botaoAdicionar:hover,
+.botaoSalvar:hover,
+.botaoCancelar:hover,
+.botaoEditar:hover,
+.botaoExcluir:hover {
+  opacity: 0.82;
+}
+
+.botaoAdicionar:disabled,
+.botaoSalvar:disabled,
+.botaoCancelar:disabled,
+.botaoExcluir:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid #eee8e2;
+}
+
+.tituloLista {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tituloLista h3 {
+  margin: 0;
+  color: #512c20;
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+}
+
+.registro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 13px;
+  padding: 16px;
+  background: #fffdfb;
+  border: 1px solid #eee5dd;
+  border-radius: 11px;
+}
+
+.cabecalhoRegistro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cabecalhoRegistro h3 {
+  margin: 0 0 5px;
+  color: #512c20;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.cabecalhoRegistro time {
+  color: #857b73;
+  font-size: 0.78rem;
+}
+
+.acoesRegistro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.descricao,
+.vazio {
+  margin: 0;
+  color: #5f554e;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vazio {
+  padding: 15px;
+  color: #857b73;
+  background: #fffdfb;
+  border: 1px dashed #ded4ca;
+  border-radius: 9px;
+}
+
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #eee5dd;
+}
+
+.confirmacao p {
+  margin: 0;
+  color: #963f35;
+  font-size: 0.88rem;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.sucesso,
+.erro,
+.mensagem {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.sucesso {
+  color: #4c633d;
+}
+
+.erro {
+  color: #963f35;
+}
+
+.mensagem {
+  color: #746b64;
+}
+
+@media (max-width: 480px) {
+  .cabecalhoRegistro {
+    flex-direction: column;
+  }
+
+  .acoesRegistro {
+    width: 100%;
+  }
+
+  .botaoAdicionar,
+  .botaoSalvar {
+    width: 100%;
+  }
+
+  .registro {
+    padding: 13px;
+  }
+}
