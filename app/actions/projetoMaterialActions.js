@@ -3,6 +3,81 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
+
+// Calcula o custo do material efetivamente consumido no projeto.
+function calcularCustoMaterial(material, quantidadeUsada) {
+  if (material.preco_pago === null || material.preco_pago === undefined) {
+    return {
+      custoCalculado: null,
+      motivoCustoIndisponivel: "Informe o preço pago pelo material.",
+    };
+  }
+
+  const precoPago = Number(material.preco_pago);
+  const quantidade = Number(quantidadeUsada);
+
+  if (
+    !Number.isFinite(precoPago) ||
+    precoPago < 0 ||
+    !Number.isFinite(quantidade) ||
+    quantidade <= 0
+  ) {
+    return {
+      custoCalculado: null,
+      motivoCustoIndisponivel: "Os dados de preço ou quantidade são inválidos.",
+    };
+  }
+
+  const unidade = material.unidade?.trim().toLowerCase();
+  let custo;
+
+  if (unidade === "grama") {
+    const peso = Number(material.peso_gramas);
+
+    if (!Number.isFinite(peso) || peso <= 0) {
+      return {
+        custoCalculado: null,
+        motivoCustoIndisponivel:
+          "Informe o peso total da embalagem para calcular o custo por grama.",
+      };
+    }
+
+    custo = (precoPago / peso) * quantidade;
+  } else if (unidade === "metro") {
+    const metragem = Number(material.metragem_metros);
+
+    if (!Number.isFinite(metragem) || metragem <= 0) {
+      return {
+        custoCalculado: null,
+        motivoCustoIndisponivel:
+          "Informe a metragem total da embalagem para calcular o custo por metro.",
+      };
+    }
+
+    custo = (precoPago / metragem) * quantidade;
+  } else if (["novelo", "rolo", "unidade", "par"].includes(unidade)) {
+    custo = precoPago * quantidade;
+  } else {
+    return {
+      custoCalculado: null,
+      motivoCustoIndisponivel:
+        "A unidade cadastrada não possui uma regra de cálculo de custo.",
+    };
+  }
+
+  if (!Number.isFinite(custo)) {
+    return {
+      custoCalculado: null,
+      motivoCustoIndisponivel: "Não foi possível calcular o custo.",
+    };
+  }
+
+  return {
+    custoCalculado: Math.round((custo + Number.EPSILON) * 100) / 100,
+    motivoCustoIndisponivel: null,
+  };
+}
+
 // Lista os materiais disponíveis no estoque do usuário.
 export async function listarMateriaisDisponiveis() {
   const supabase = await createClient();
@@ -80,7 +155,10 @@ export async function listarMateriaisProjeto(projetoId) {
         nome,
         categoria,
         quantidade,
-        unidade
+        unidade,
+        preco_pago,
+        peso_gramas,
+        metragem_metros
       )
     `)
     .eq("projeto_id", projetoId)
@@ -93,9 +171,41 @@ export async function listarMateriaisProjeto(projetoId) {
     };
   }
 
+  const materiaisCalculados = data.map((vinculo) => {
+    if (!vinculo.materiais) {
+      return {
+        ...vinculo,
+        custoCalculado: null,
+        motivoCustoIndisponivel: "Material não encontrado.",
+      };
+    }
+
+    return {
+      ...vinculo,
+      ...calcularCustoMaterial(
+        vinculo.materiais,
+        vinculo.quantidade_usada
+      ),
+    };
+  });
+
+  const custosCompletos = materiaisCalculados.every(
+    (vinculo) => vinculo.custoCalculado !== null
+  );
+
+  const custoTotal = materiaisCalculados.reduce(
+    (total, vinculo) => total + (vinculo.custoCalculado ?? 0),
+    0
+  );
+
   return {
     success: true,
-    materiais: data,
+    materiais: materiaisCalculados,
+    custoTotal: Math.round((custoTotal + Number.EPSILON) * 100) / 100,
+    custoTotalCompleto: custosCompletos,
+    quantidadeMateriaisSemCusto: materiaisCalculados.filter(
+      (vinculo) => vinculo.custoCalculado === null
+    ).length,
   };
 }
 
