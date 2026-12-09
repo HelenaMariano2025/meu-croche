@@ -25,7 +25,7 @@ export default async function PaginaCalculadoras() {
   const { data: projetos, error } = await supabase
     .from("projetos")
     .select(
-      "id, nome, categoria, status, data_inicio, data_conclusao, dias_trabalho_manual, tipo_lucro, valor_lucro"
+      "id, nome, categoria, status, data_inicio, data_conclusao, dias_trabalho_manual, tipo_lucro, valor_lucro, tipo_mao_obra, valor_mao_obra, horas_trabalho_efetivo, dias_trabalho_efetivo"
     )
     .eq("usuario_id", user.id)
     .order("nome", { ascending: true });
