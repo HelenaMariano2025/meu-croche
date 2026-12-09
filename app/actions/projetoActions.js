@@ -1156,3 +1156,74 @@ export async function excluirProjeto(projetoId) {
     message: "Projeto excluído com sucesso!",
   };
 }
+
+export async function reordenarEtapasProjeto(projetoId, etapasIds) {
+  const uuidValido = (valor) =>
+    typeof valor === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(valor);
+
+  if (
+    !uuidValido(projetoId) ||
+    !Array.isArray(etapasIds) ||
+    etapasIds.length === 0 ||
+    !etapasIds.every(uuidValido) ||
+    new Set(etapasIds).size !== etapasIds.length
+  ) {
+    return {
+      success: false,
+      message: "A sequência de etapas informada é inválida.",
+    };
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Você precisa estar autenticado.",
+    };
+  }
+
+  const { data: projeto, error: erroConsulta } = await supabase
+    .from("projetos")
+    .select("id")
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id)
+    .maybeSingle();
+
+  if (erroConsulta || !projeto) {
+    return {
+      success: false,
+      message: "Projeto não encontrado ou acesso não autorizado.",
+    };
+  }
+
+  const { error: erroReordenacao } = await supabase.rpc(
+    "reordenar_etapas_projeto",
+    {
+      p_projeto_id: projetoId,
+      p_etapas_ids: etapasIds,
+    }
+  );
+
+  if (erroReordenacao) {
+    console.error("Erro ao reordenar etapas:", erroReordenacao.message);
+
+    return {
+      success: false,
+      message: "Não foi possível salvar a nova ordem das etapas.",
+    };
+  }
+
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+
+  return {
+    success: true,
+    message: "Ordem das etapas atualizada com sucesso!",
+  };
+}

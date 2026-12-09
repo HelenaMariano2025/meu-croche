@@ -2,6 +2,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   adicionarEtapaProjeto,
@@ -11,6 +12,7 @@ import {
   calcularProgressoPelasEtapas,
   atualizarFotoEtapa,
   excluirFotoEtapa,
+  reordenarEtapasProjeto,
 } from "@/app/actions/projetoActions";
 import styles from "./etapas.module.css";
 
@@ -19,7 +21,17 @@ const estadoInicial = {
   message: "",
 };
 
-function ItemEtapa({ projetoId, etapa }) {
+function ItemEtapa({
+  projetoId,
+  etapa,
+  posicao,
+  totalEtapas,
+  salvandoOrdem,
+  onMover,
+  onArrastarInicio,
+  onArrastarFim,
+  onSoltar,
+}) {
   const inputFotoRef = useRef(null);
 
   const atualizarFotoAction = atualizarFotoEtapa.bind(
@@ -64,7 +76,11 @@ function ItemEtapa({ projetoId, etapa }) {
   );
 
   return (
-    <li className={styles.item}>
+    <li
+      className={styles.item}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => onSoltar(event, etapa.id)}
+    >
       {editando ? (
         <form action={formEdicao} className={styles.formularioEdicao}>
           <label className={styles.rotulo} htmlFor={`nome-${etapa.id}`}>
@@ -266,6 +282,43 @@ function ItemEtapa({ projetoId, etapa }) {
           </div>
 
           <div className={styles.acoes}>
+            <div className={styles.controlesOrdem} aria-label={`Posição da etapa ${etapa.nome}`}>
+              <button
+                type="button"
+                className={styles.botaoOrdem}
+                aria-label={`Mover ${etapa.nome} para cima`}
+                title="Mover para cima"
+                disabled={salvandoOrdem || posicao === 0}
+                onClick={() => onMover(etapa.id, -1)}
+              >
+                ↑
+              </button>
+
+              <button
+                type="button"
+                className={styles.botaoOrdem}
+                aria-label={`Mover ${etapa.nome} para baixo`}
+                title="Mover para baixo"
+                disabled={salvandoOrdem || posicao === totalEtapas - 1}
+                onClick={() => onMover(etapa.id, 1)}
+              >
+                ↓
+              </button>
+
+              <button
+                type="button"
+                className={styles.botaoArrastar}
+                aria-label={`Arrastar para reordenar ${etapa.nome}`}
+                title="Arraste para mudar a posição"
+                draggable={!salvandoOrdem}
+                disabled={salvandoOrdem}
+                onDragStart={(event) => onArrastarInicio(event, etapa.id)}
+                onDragEnd={onArrastarFim}
+              >
+                ⠿
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => setEditando(true)}
@@ -287,6 +340,104 @@ function ItemEtapa({ projetoId, etapa }) {
 }
 
 export default function EtapasProjeto({ projetoId, etapas }) {
+  const router = useRouter();
+  const [ordemEtapas, setOrdemEtapas] = useState(etapas);
+  const [salvandoOrdem, setSalvandoOrdem] = useState(false);
+  const [mensagemOrdem, setMensagemOrdem] = useState("");
+  const [arrastandoId, setArrastandoId] = useState(null);
+
+  async function salvarNovaOrdem(novaOrdem) {
+    if (salvandoOrdem) return;
+
+    const ordemAnterior = ordemEtapas;
+    setOrdemEtapas(novaOrdem);
+    setSalvandoOrdem(true);
+    setMensagemOrdem("Salvando nova ordem...");
+
+    try {
+      const resultado = await reordenarEtapasProjeto(
+        projetoId,
+        novaOrdem.map((etapa) => etapa.id)
+      );
+
+      if (!resultado.success) {
+        setOrdemEtapas(ordemAnterior);
+        setMensagemOrdem(resultado.message);
+        return;
+      }
+
+      setMensagemOrdem(resultado.message);
+      router.refresh();
+    } catch (erro) {
+      console.error("Erro ao salvar a ordem das etapas:", erro);
+      setOrdemEtapas(ordemAnterior);
+      setMensagemOrdem("Ocorreu um erro ao salvar a nova ordem.");
+    } finally {
+      setSalvandoOrdem(false);
+    }
+  }
+
+  function moverEtapa(etapaId, deslocamento) {
+    if (salvandoOrdem) return;
+
+    const indiceAtual = ordemEtapas.findIndex(
+      (etapa) => etapa.id === etapaId
+    );
+    const novoIndice = indiceAtual + deslocamento;
+
+    if (
+      indiceAtual < 0 ||
+      novoIndice < 0 ||
+      novoIndice >= ordemEtapas.length
+    ) {
+      return;
+    }
+
+    const novaOrdem = [...ordemEtapas];
+    const [etapaMovida] = novaOrdem.splice(indiceAtual, 1);
+    novaOrdem.splice(novoIndice, 0, etapaMovida);
+
+    salvarNovaOrdem(novaOrdem);
+  }
+
+  function iniciarArraste(event, etapaId) {
+    setArrastandoId(etapaId);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", etapaId);
+  }
+
+  function finalizarArraste() {
+    setArrastandoId(null);
+  }
+
+  function soltarEtapa(event, etapaDestinoId) {
+    event.preventDefault();
+
+    const etapaOrigemId =
+      arrastandoId || event.dataTransfer.getData("text/plain");
+
+    setArrastandoId(null);
+
+    if (!etapaOrigemId || etapaOrigemId === etapaDestinoId || salvandoOrdem) {
+      return;
+    }
+
+    const indiceOrigem = ordemEtapas.findIndex(
+      (etapa) => etapa.id === etapaOrigemId
+    );
+    const indiceDestino = ordemEtapas.findIndex(
+      (etapa) => etapa.id === etapaDestinoId
+    );
+
+    if (indiceOrigem < 0 || indiceDestino < 0) return;
+
+    const novaOrdem = [...ordemEtapas];
+    const [etapaMovida] = novaOrdem.splice(indiceOrigem, 1);
+    novaOrdem.splice(indiceDestino, 0, etapaMovida);
+
+    salvarNovaOrdem(novaOrdem);
+  }
+
   const adicionarAction = adicionarEtapaProjeto.bind(null, projetoId);
 
   const [estado, formAction, pendente] = useActionState(
@@ -388,13 +539,36 @@ export default function EtapasProjeto({ projetoId, etapas }) {
         </form>
         </details>
 
-      {etapas.length > 0 ? (
+      {mensagemOrdem && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={
+            mensagemOrdem === "Salvando nova ordem..."
+              ? styles.mensagemOrdem
+              : mensagemOrdem.includes("sucesso")
+                ? styles.mensagemSucesso
+                : styles.mensagemErro
+          }
+        >
+          {mensagemOrdem}
+        </p>
+      )}
+
+      {ordemEtapas.length > 0 ? (
         <ol className={styles.lista}>
-          {etapas.map((etapa) => (
+          {ordemEtapas.map((etapa, indice) => (
             <ItemEtapa
               key={etapa.id}
               projetoId={projetoId}
               etapa={etapa}
+              posicao={indice}
+              totalEtapas={ordemEtapas.length}
+              salvandoOrdem={salvandoOrdem}
+              onMover={moverEtapa}
+              onArrastarInicio={iniciarArraste}
+              onArrastarFim={finalizarArraste}
+              onSoltar={soltarEtapa}
             />
           ))}
         </ol>
