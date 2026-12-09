@@ -238,8 +238,6 @@ export default async function PaginaDetalhesProjeto({ params }) {
               <div className={`${styles.cartao} ${styles.cartaoMateriais}`}>
                 <MateriaisProjeto
                   projetoId={projeto.id}
-                  tipoLucroInicial={projeto.tipo_lucro}
-                  valorLucroInicial={Number(projeto.valor_lucro)}
                 />
               </div>
             </div>

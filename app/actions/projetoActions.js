@@ -1291,3 +1291,87 @@ export async function reordenarEtapasProjeto(projetoId, etapasIds) {
     message: "Ordem das etapas atualizada com sucesso!",
   };
 }
+
+export async function atualizarDiasTrabalhoProjeto(projetoId, diasRecebidos) {
+  const uuidValido =
+    typeof projetoId === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      projetoId
+    );
+
+  if (!uuidValido || typeof diasRecebidos !== "string") {
+    return {
+      success: false,
+      message: "Informe dados válidos para atualizar os dias de trabalho.",
+    };
+  }
+
+  const diasTexto = diasRecebidos.trim();
+  let diasTrabalhoManual = null;
+
+  if (diasTexto !== "") {
+    if (!/^\d+$/.test(diasTexto)) {
+      return {
+        success: false,
+        message: "Informe uma quantidade inteira e não negativa de dias.",
+      };
+    }
+
+    diasTrabalhoManual = Number(diasTexto);
+
+    if (
+      !Number.isSafeInteger(diasTrabalhoManual) ||
+      diasTrabalhoManual > 2147483647
+    ) {
+      return {
+        success: false,
+        message: "A quantidade de dias informada é inválida.",
+      };
+    }
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Você precisa estar autenticado.",
+    };
+  }
+
+  const { data: projeto, error } = await supabase
+    .from("projetos")
+    .update({ dias_trabalho_manual: diasTrabalhoManual })
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !projeto) {
+    console.error(
+      "Erro ao atualizar dias de trabalho:",
+      error?.message
+    );
+
+    return {
+      success: false,
+      message: "Não foi possível salvar os dias de trabalho.",
+    };
+  }
+
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+  revalidatePath("/inicio/calculadoras");
+
+  return {
+    success: true,
+    message:
+      diasTrabalhoManual === null
+        ? "Cálculo automático dos dias de trabalho restaurado."
+        : "Dias de trabalho atualizados com sucesso!",
+  };
+}

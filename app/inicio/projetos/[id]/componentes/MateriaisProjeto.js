@@ -8,9 +8,7 @@ import {
   adicionarMaterialProjeto,
   atualizarQuantidadeMaterialProjeto,
   removerMaterialProjeto,
-  atualizarConfiguracaoLucroProjeto,
 } from "@/app/actions/projetoMaterialActions";
-import { calcularPrecoVenda } from "@/lib/calculoPrecoVenda.mjs";
 import styles from "./materiaisProjeto.module.css";
 
 function formatarMoeda(valor) {
@@ -20,11 +18,7 @@ function formatarMoeda(valor) {
   }).format(valor);
 }
 
-export default function MateriaisProjeto({
-  projetoId,
-  tipoLucroInicial,
-  valorLucroInicial,
-}) {
+export default function MateriaisProjeto({ projetoId }) {
   const router = useRouter();
 
   const [materiaisDisponiveis, setMateriaisDisponiveis] = useState([]);
@@ -38,10 +32,6 @@ export default function MateriaisProjeto({
   const [materialSelecionado, setMaterialSelecionado] = useState("");
   const [quantidade, setQuantidade] = useState("");
   const [quantidadesEditadas, setQuantidadesEditadas] = useState({});
-  const [tipoLucro, setTipoLucro] = useState(tipoLucroInicial || "fixo");
-  const [valorLucro, setValorLucro] = useState(
-    String(valorLucroInicial ?? 0)
-  );
 
   const [mensagem, setMensagem] = useState(null);
   const [carregando, setCarregando] = useState(true);
@@ -109,15 +99,6 @@ export default function MateriaisProjeto({
     materiaisProjeto.length > 0 &&
     resumoCustos.custoTotalCompleto;
 
-  const valorLucroNumerico =
-    valorLucro.trim() === "" ? NaN : Number(valorLucro);
-
-  const resultadoPreco = calcularPrecoVenda({
-    custoTotal: resumoCustos.custoTotal,
-    tipoLucro,
-    valorLucro: valorLucroNumerico,
-    custoTotalCompleto: custoDisponivel,
-  });
 
   function adicionarMaterial(evento) {
     evento.preventDefault();
@@ -192,41 +173,6 @@ export default function MateriaisProjeto({
     });
   }
 
-  function salvarConfiguracaoLucro(evento) {
-    evento.preventDefault();
-    setMensagem(null);
-
-    if (
-      valorLucro.trim() === "" ||
-      !/^\d+(?:\.\d{1,2})?$/.test(valorLucro) ||
-      !Number.isFinite(valorLucroNumerico) ||
-      valorLucroNumerico < 0 ||
-      valorLucroNumerico > 99999999.99
-    ) {
-      setMensagem({
-        texto: "Informe um lucro válido, não negativo e com até duas casas decimais.",
-        sucesso: false,
-      });
-      return;
-    }
-
-    iniciarTransicao(async () => {
-      const resultado = await atualizarConfiguracaoLucroProjeto(
-        projetoId,
-        tipoLucro,
-        valorLucro
-      );
-
-      setMensagem({
-        texto: resultado.message,
-        sucesso: resultado.success,
-      });
-
-      if (resultado.success) {
-        router.refresh();
-      }
-    });
-  }
 
   return (
     <section className={styles.secaoMateriais}>
@@ -391,102 +337,6 @@ export default function MateriaisProjeto({
         )}
       </div>
 
-      <section className={styles.calculadoraLucro}>
-        <div>
-          <h3>Preço de venda</h3>
-          <p className={styles.descricaoCalculadora}>
-            Defina o lucro desejado para calcular o preço sugerido da peça.
-          </p>
-        </div>
-
-        <form
-          className={styles.formularioLucro}
-          onSubmit={salvarConfiguracaoLucro}
-        >
-          <label className={styles.campoLucro}>
-            Tipo de lucro
-            <select
-              value={tipoLucro}
-              onChange={(evento) => setTipoLucro(evento.target.value)}
-            >
-              <option value="fixo">Valor fixo (R$)</option>
-              <option value="percentual">Percentual (%)</option>
-            </select>
-          </label>
-
-          <label className={styles.campoLucro}>
-            {tipoLucro === "fixo" ? "Lucro desejado (R$)" : "Lucro desejado (%)"}
-            <input
-              type="number"
-              min="0"
-              max="99999999.99"
-              step="0.01"
-              value={valorLucro}
-              onChange={(evento) => setValorLucro(evento.target.value)}
-              placeholder="Ex.: 30"
-              required
-            />
-          </label>
-
-          <button
-            type="submit"
-            className={styles.botaoSalvarLucro}
-            disabled={iniciandoTransicao || carregando}
-          >
-            {iniciandoTransicao ? "Salvando..." : "Salvar lucro"}
-          </button>
-        </form>
-
-        <p className={styles.ajudaLucro}>
-          O preço é atualizado automaticamente durante a edição. Clique em
-          “Salvar lucro” para guardar a configuração neste projeto.
-        </p>
-
-        <div className={styles.resumoVenda} aria-live="polite">
-          <h4>Resumo da venda</h4>
-
-          {carregando ? (
-            <p className={styles.mensagemPreco}>
-              Aguardando o cálculo dos materiais...
-            </p>
-          ) : materiaisProjeto.length === 0 ? (
-            <p className={styles.mensagemPreco}>
-              Adicione materiais ao projeto para calcular o preço de venda.
-            </p>
-          ) : !resumoCustos.custoTotalCompleto ? (
-            <p className={styles.mensagemPreco}>
-              O preço de venda estará disponível quando todos os materiais
-              tiverem informações suficientes para calcular seus custos.
-            </p>
-          ) : !resultadoPreco.valido ? (
-            <p className={styles.mensagemPreco}>
-              {resultadoPreco.erro}
-            </p>
-          ) : (
-            <>
-              <div className={styles.linhaResumoVenda}>
-                <span>Custo dos materiais</span>
-                <strong>{formatarMoeda(resultadoPreco.custoTotal)}</strong>
-              </div>
-
-              <div className={styles.linhaResumoVenda}>
-                <span>
-                  Lucro
-                  {tipoLucro === "percentual"
-                    ? ` (${valorLucro}%)`
-                    : ""}
-                </span>
-                <strong>{formatarMoeda(resultadoPreco.lucro)}</strong>
-              </div>
-
-              <div className={styles.precoFinal}>
-                <span>Preço de venda sugerido</span>
-                <strong>{formatarMoeda(resultadoPreco.precoVenda)}</strong>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
     </section>
   );
 }
