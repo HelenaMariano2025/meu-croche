@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   listarMateriaisProjeto,
   atualizarConfiguracaoLucroProjeto,
+  atualizarConfiguracaoMaoDeObraProjeto,
 } from "@/app/actions/projetoMaterialActions";
 import { atualizarDiasTrabalhoProjeto } from "@/app/actions/projetoActions";
 import { calcularPrecoVenda } from "@/lib/calculoPrecoVenda.mjs";
+import { calcularCustoMaoDeObra } from "@/lib/calculoMaoDeObra.mjs";
 import { calcularDiasTrabalho } from "@/lib/diasTrabalho.mjs";
 import styles from "./calculadoras.module.css";
 
@@ -43,6 +45,12 @@ export default function CalculadoraIntegrada({ projetos }) {
   const [mensagemDias, setMensagemDias] = useState("");
   const [mensagemLucro, setMensagemLucro] = useState("");
 
+  const [tipoMaoObra, setTipoMaoObra] = useState("");
+  const [valorMaoObraInput, setValorMaoObraInput] = useState("");
+  const [tempoMaoObraInput, setTempoMaoObraInput] = useState("");
+  const [salvandoMaoObra, setSalvandoMaoObra] = useState(false);
+  const [mensagemMaoObra, setMensagemMaoObra] = useState("");
+
   const projetoSelecionado = projetos.find(
     (projeto) => projeto.id === projetoId
   );
@@ -72,6 +80,25 @@ export default function CalculadoraIntegrada({ projetos }) {
     );
     setMensagemDias("");
     setMensagemLucro("");
+    setTipoMaoObra(projetoSelecionado?.tipo_mao_obra || "");
+    setValorMaoObraInput(
+      projetoSelecionado?.valor_mao_obra === null ||
+        projetoSelecionado?.valor_mao_obra === undefined
+        ? ""
+        : String(projetoSelecionado.valor_mao_obra)
+    );
+    setTempoMaoObraInput(
+      projetoSelecionado?.tipo_mao_obra === "hora"
+        ? projetoSelecionado?.horas_trabalho_efetivo == null
+          ? ""
+          : String(projetoSelecionado.horas_trabalho_efetivo)
+        : projetoSelecionado?.tipo_mao_obra === "dia"
+          ? projetoSelecionado?.dias_trabalho_efetivo == null
+            ? ""
+            : String(projetoSelecionado.dias_trabalho_efetivo)
+          : ""
+    );
+    setMensagemMaoObra("");
   }
 
   useEffect(() => {
@@ -125,6 +152,30 @@ export default function CalculadoraIntegrada({ projetos }) {
     ? null
     : Number(valorLucroInput);
 
+  const resultadoMaoDeObra = useMemo(() => {
+    return calcularCustoMaoDeObra({
+      tipoRemuneracao: tipoMaoObra,
+      valorRemuneracao:
+        valorMaoObraInput.trim() === ""
+          ? null
+          : Number(valorMaoObraInput),
+      horasTrabalhadas:
+        tipoMaoObra === "hora" && tempoMaoObraInput.trim() !== ""
+          ? Number(tempoMaoObraInput)
+          : null,
+      diasTrabalhados:
+        tipoMaoObra === "dia" && tempoMaoObraInput.trim() !== ""
+          ? Number(tempoMaoObraInput)
+          : null,
+    });
+  }, [tipoMaoObra, valorMaoObraInput, tempoMaoObraInput]);
+
+  const custoMaoDeObra = resultadoMaoDeObra.disponivel
+    ? resultadoMaoDeObra.custo
+    : 0;
+
+  const custoTotalProducao = custoTotal + custoMaoDeObra;
+
   const resultadoPreco = useMemo(() => {
     if (!projetoSelecionado || materiais.length === 0) return null;
 
@@ -140,8 +191,17 @@ export default function CalculadoraIntegrada({ projetos }) {
       };
     }
 
+    if (!resultadoMaoDeObra.disponivel) {
+      return {
+        valido: false,
+        disponivel: false,
+        erro: resultadoMaoDeObra.erro ||
+          "Complete a configuração da mão de obra para calcular o preço.",
+      };
+    }
+
     return calcularPrecoVenda({
-      custoTotal,
+      custoTotal: custoTotalProducao,
       tipoLucro,
       valorLucro,
       custoTotalCompleto,
@@ -149,10 +209,11 @@ export default function CalculadoraIntegrada({ projetos }) {
   }, [
     projetoSelecionado,
     materiais.length,
-    custoTotal,
+    custoTotalProducao,
     custoTotalCompleto,
     tipoLucro,
     valorLucro,
+    resultadoMaoDeObra,
   ]);
 
   async function salvarDias() {
@@ -174,6 +235,28 @@ export default function CalculadoraIntegrada({ projetos }) {
 
     setMensagemDias(resultado.message);
     setSalvandoDias(false);
+  }
+
+  async function salvarMaoDeObra() {
+    if (!projetoSelecionado) return;
+
+    setSalvandoMaoObra(true);
+    setMensagemMaoObra("");
+
+    const resultado = await atualizarConfiguracaoMaoDeObraProjeto(
+      projetoSelecionado.id,
+      tipoMaoObra,
+      valorMaoObraInput,
+      tempoMaoObraInput
+    );
+
+    setMensagemMaoObra(resultado.message);
+
+    if (resultado.success) {
+      setTipoMaoObra(tipoMaoObra);
+    }
+
+    setSalvandoMaoObra(false);
   }
 
   async function salvarLucro() {
@@ -367,9 +450,129 @@ export default function CalculadoraIntegrada({ projetos }) {
             </div>
 
             <div className={styles.cartaoConfiguracao}>
-              <h2 className={styles.tituloSecao}>4. Lucro desejado</h2>
+              <h2 className={styles.tituloSecao}>4. Custo de mão de obra</h2>
               <p className={styles.descricaoSecao}>
-                Defina quanto deseja acrescentar ao custo dos materiais.
+                Defina como deseja remunerar seu trabalho e informe o tempo
+                efetivamente dedicado à produção.
+              </p>
+
+              <div className={styles.campo}>
+                <label htmlFor="tipoMaoObra">Modalidade de remuneração</label>
+                <select
+                  id="tipoMaoObra"
+                  value={tipoMaoObra}
+                  onChange={(evento) => {
+                    setTipoMaoObra(evento.target.value);
+                    setTempoMaoObraInput("");
+                    setMensagemMaoObra("");
+                  }}
+                >
+                  <option value="">Não calcular mão de obra</option>
+                  <option value="hora">Por hora</option>
+                  <option value="dia">Por dia</option>
+                </select>
+              </div>
+
+              {tipoMaoObra !== "" && (
+                <>
+                  <div className={styles.campo}>
+                    <label htmlFor="valorMaoObra">
+                      {tipoMaoObra === "hora"
+                        ? "Valor por hora (R$)"
+                        : "Valor por dia (R$)"}
+                    </label>
+                    <input
+                      id="valorMaoObra"
+                      type="number"
+                      min="0"
+                      max="99999999.99"
+                      step="0.01"
+                      value={valorMaoObraInput}
+                      onChange={(evento) => setValorMaoObraInput(evento.target.value)}
+                      placeholder="Ex.: 20.00"
+                    />
+                  </div>
+
+                  <div className={styles.campo}>
+                    <label htmlFor="tempoMaoObra">
+                      {tipoMaoObra === "hora"
+                        ? "Horas efetivamente trabalhadas"
+                        : "Dias efetivamente trabalhados"}
+                    </label>
+                    <input
+                      id="tempoMaoObra"
+                      type="number"
+                      min="0"
+                      max={tipoMaoObra === "hora" ? "99999999.99" : "2147483647"}
+                      step={tipoMaoObra === "hora" ? "0.01" : "1"}
+                      value={tempoMaoObraInput}
+                      onChange={(evento) => setTempoMaoObraInput(evento.target.value)}
+                      placeholder={tipoMaoObra === "hora" ? "Ex.: 3.5" : "Ex.: 2"}
+                    />
+                    <small>
+                      Informe o tempo realmente trabalhado. Ele não é calculado
+                      pela duração do projeto nem pelo diário.
+                    </small>
+                  </div>
+                </>
+              )}
+
+              <button
+                type="button"
+                className={styles.botao}
+                onClick={salvarMaoDeObra}
+                disabled={
+                  salvandoMaoObra ||
+                  (
+                    tipoMaoObra !== "" &&
+                    (
+                      valorMaoObraInput.trim() === "" ||
+                      !/^\d+(?:\.\d{1,2})?$/.test(valorMaoObraInput) ||
+                      Number(valorMaoObraInput) > 99999999.99 ||
+                      tempoMaoObraInput.trim() === "" ||
+                      (
+                        tipoMaoObra === "hora" &&
+                        (
+                          !/^\d+(?:\.\d{1,2})?$/.test(tempoMaoObraInput) ||
+                          Number(tempoMaoObraInput) > 99999999.99
+                        )
+                      ) ||
+                      (
+                        tipoMaoObra === "dia" &&
+                        (
+                          !/^\d+$/.test(tempoMaoObraInput) ||
+                          !Number.isSafeInteger(Number(tempoMaoObraInput)) ||
+                          Number(tempoMaoObraInput) > 2147483647
+                        )
+                      )
+                    )
+                  )
+                }
+              >
+                {salvandoMaoObra
+                  ? "Salvando..."
+                  : tipoMaoObra === ""
+                    ? "Remover configuração de mão de obra"
+                    : "Salvar mão de obra no projeto"}
+              </button>
+
+              {mensagemMaoObra && (
+                <p className={styles.mensagem} role="status">{mensagemMaoObra}</p>
+              )}
+
+              {tipoMaoObra !== "" && resultadoMaoDeObra.disponivel && (
+                <div className={styles.resultadoDias}>
+                  <span>Custo calculado da mão de obra</span>
+                  <strong>{formatarMoeda(resultadoMaoDeObra.custo)}</strong>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.cartaoConfiguracao}>
+              <h2 className={styles.tituloSecao}>5. Lucro desejado</h2>
+              <p className={styles.descricaoSecao}>
+                Defina quanto deseja acrescentar ao custo total de produção,
+                incluindo materiais e mão de obra.
               </p>
 
               <div className={styles.campo}>
@@ -422,7 +625,7 @@ export default function CalculadoraIntegrada({ projetos }) {
 
           <section className={styles.resumo}>
             <p className={styles.preTitulo}>Resultado da estimativa</p>
-            <h2 className={styles.tituloSecao}>5. Resumo do preço de venda</h2>
+            <h2 className={styles.tituloSecao}>6. Resumo do preço de venda</h2>
 
             {carregandoMateriais ? (
               <p className={styles.aviso}>Aguardando carregamento dos materiais...</p>
@@ -436,6 +639,24 @@ export default function CalculadoraIntegrada({ projetos }) {
                   <div className={styles.resumoItem}>
                     <span>Custo dos materiais</span>
                     <strong>{formatarMoeda(custoTotal)}</strong>
+                  </div>
+
+                  <div className={styles.resumoItem}>
+                    <span>Custo da mão de obra</span>
+                    <strong>
+                      {resultadoMaoDeObra.disponivel
+                        ? formatarMoeda(custoMaoDeObra)
+                        : "Indisponível"}
+                    </strong>
+                  </div>
+
+                  <div className={styles.resumoItem}>
+                    <span>Custo total de produção</span>
+                    <strong>
+                      {resultadoMaoDeObra.disponivel && custoTotalCompleto
+                        ? formatarMoeda(custoTotalProducao)
+                        : "Indisponível"}
+                    </strong>
                   </div>
 
                   <div className={styles.resumoItem}>
@@ -465,9 +686,10 @@ export default function CalculadoraIntegrada({ projetos }) {
                 )}
 
                 <p className={styles.observacao}>
-                  O preço é uma estimativa baseada no custo dos materiais e no
-                  lucro informado. Os dias de trabalho são exibidos separadamente
-                  e não são convertidos em custo de mão de obra neste cálculo.
+                  O preço sugerido considera o custo dos materiais, a mão de obra
+                  configurada e o lucro informado. O tempo efetivamente trabalhado
+                  é registrado separadamente da duração do projeto, que continua
+                  sendo calculada pelas datas ou pelos dias gerais informados.
                 </p>
               </>
             )}

@@ -424,3 +424,160 @@ export async function atualizarConfiguracaoLucroProjeto(
     message: "Configuração de lucro atualizada com sucesso!",
   };
 }
+
+// Atualiza a configuração e o tempo efetivamente trabalhado na mão de obra.
+export async function atualizarConfiguracaoMaoDeObraProjeto(
+  projetoId,
+  tipoRemuneracao,
+  valorRemuneracaoRecebido,
+  tempoTrabalhadoRecebido
+) {
+  const uuidValido =
+    typeof projetoId === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      projetoId
+    );
+
+  if (!uuidValido) {
+    return {
+      success: false,
+      message: "Projeto inválido.",
+    };
+  }
+
+  if (
+    typeof tipoRemuneracao !== "string" ||
+    !["", "hora", "dia"].includes(tipoRemuneracao)
+  ) {
+    return {
+      success: false,
+      message: "Selecione uma modalidade de remuneração válida.",
+    };
+  }
+
+  const atualizacao = {
+    tipo_mao_obra: null,
+    valor_mao_obra: null,
+    horas_trabalho_efetivo: null,
+    dias_trabalho_efetivo: null,
+  };
+
+  if (tipoRemuneracao !== "") {
+    if (
+      typeof valorRemuneracaoRecebido !== "string" ||
+      !/^\d+(?:\.\d{1,2})?$/.test(valorRemuneracaoRecebido)
+    ) {
+      return {
+        success: false,
+        message: "Informe um valor de remuneração válido, com até duas casas decimais.",
+      };
+    }
+
+    const valorRemuneracao = Number(valorRemuneracaoRecebido);
+
+    if (
+      !Number.isFinite(valorRemuneracao) ||
+      valorRemuneracao < 0 ||
+      valorRemuneracao > 99999999.99
+    ) {
+      return {
+        success: false,
+        message: "O valor da remuneração deve estar entre zero e 99.999.999,99.",
+      };
+    }
+
+    if (typeof tempoTrabalhadoRecebido !== "string") {
+      return {
+        success: false,
+        message: "Informe o tempo efetivamente trabalhado.",
+      };
+    }
+
+    const tempoInformado = tempoTrabalhadoRecebido.trim();
+
+    if (tipoRemuneracao === "hora") {
+      if (!/^\d+(?:\.\d{1,2})?$/.test(tempoInformado)) {
+        return {
+          success: false,
+          message: "Informe as horas trabalhadas, podendo usar até duas casas decimais.",
+        };
+      }
+
+      const horas = Number(tempoInformado);
+
+      if (!Number.isFinite(horas) || horas < 0 || horas > 99999999.99) {
+        return {
+          success: false,
+          message: "A quantidade de horas informada é inválida.",
+        };
+      }
+
+      atualizacao.horas_trabalho_efetivo = horas;
+    } else {
+      if (!/^\d+$/.test(tempoInformado)) {
+        return {
+          success: false,
+          message: "Informe uma quantidade inteira de dias trabalhados.",
+        };
+      }
+
+      const dias = Number(tempoInformado);
+
+      if (!Number.isSafeInteger(dias) || dias < 0 || dias > 2147483647) {
+        return {
+          success: false,
+          message: "A quantidade de dias informada é inválida.",
+        };
+      }
+
+      atualizacao.dias_trabalho_efetivo = dias;
+    }
+
+    atualizacao.tipo_mao_obra = tipoRemuneracao;
+    atualizacao.valor_mao_obra = valorRemuneracao;
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Você precisa estar autenticado.",
+    };
+  }
+
+  const { data: projeto, error } = await supabase
+    .from("projetos")
+    .update(atualizacao)
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !projeto) {
+    console.error(
+      "Erro ao atualizar configuração de mão de obra:",
+      error?.message
+    );
+
+    return {
+      success: false,
+      message: "Não foi possível salvar a configuração de mão de obra.",
+    };
+  }
+
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+  revalidatePath("/inicio/calculadoras");
+
+  return {
+    success: true,
+    message: tipoRemuneracao === ""
+      ? "Configuração de mão de obra removida."
+      : "Configuração de mão de obra atualizada com sucesso!",
+  };
+}
