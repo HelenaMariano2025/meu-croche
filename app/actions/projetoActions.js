@@ -3,6 +3,22 @@
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 
+function dataISOValida(data) {
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    return false;
+  }
+
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const dataUTC = new Date(Date.UTC(ano, mes - 1, dia));
+
+  return (
+    dataUTC.getUTCFullYear() === ano &&
+    dataUTC.getUTCMonth() === mes - 1 &&
+    dataUTC.getUTCDate() === dia
+  );
+}
+
+
 export async function atualizarProgressoProjeto(projetoId, estadoAnterior, formData) {
   const progressoRecebido = formData.get("progresso");
 
@@ -891,6 +907,8 @@ export async function editarProjeto(projetoId, estadoAnterior, formData) {
   const categoria = formData.get("categoria");
   const status = formData.get("status");
   const dataInicio = formData.get("data_inicio");
+  const dataConclusao = formData.get("data_conclusao");
+  const diasManualRecebidos = formData.get("dias_trabalho_manual");
   const observacoes = formData.get("observacoes");
   const foto = formData.get("foto");
   const removerFoto = formData.get("remover_foto") === "true";
@@ -900,6 +918,8 @@ export async function editarProjeto(projetoId, estadoAnterior, formData) {
     typeof categoria !== "string" ||
     typeof status !== "string" ||
     typeof dataInicio !== "string" ||
+    (dataConclusao !== null && typeof dataConclusao !== "string") ||
+    (diasManualRecebidos !== null && typeof diasManualRecebidos !== "string") ||
     typeof observacoes !== "string"
   ) {
     return { success: false, message: "Dados inválidos." };
@@ -940,13 +960,55 @@ export async function editarProjeto(projetoId, estadoAnterior, formData) {
     return { success: false, message: "Selecione um status válido." };
   }
 
-  if (
-    dataInicio &&
-    (!/^\d{4}-\d{2}-\d{2}$/.test(dataInicio) ||
-      Number.isNaN(Date.parse(`${dataInicio}T00:00:00`)))
-  ) {
+  const dataInicioLimpa = dataInicio.trim();
+  const dataConclusaoLimpa =
+    typeof dataConclusao === "string" ? dataConclusao.trim() : "";
+  const diasManualTexto =
+    typeof diasManualRecebidos === "string"
+      ? diasManualRecebidos.trim()
+      : "";
+
+  if (dataInicioLimpa && !dataISOValida(dataInicioLimpa)) {
     return { success: false, message: "Informe uma data de início válida." };
   }
+
+  if (dataConclusaoLimpa && !dataISOValida(dataConclusaoLimpa)) {
+    return { success: false, message: "Informe uma data de conclusão válida." };
+  }
+
+  if (
+    dataInicioLimpa &&
+    dataConclusaoLimpa &&
+    dataConclusaoLimpa < dataInicioLimpa
+  ) {
+    return {
+      success: false,
+      message: "A data de conclusão não pode ser anterior à data de início.",
+    };
+  }
+
+  let diasTrabalhoManual = null;
+
+  if (diasManualTexto !== "") {
+    if (!/^\d+$/.test(diasManualTexto)) {
+      return {
+        success: false,
+        message: "Informe uma quantidade inteira e não negativa de dias.",
+      };
+    }
+
+    diasTrabalhoManual = Number(diasManualTexto);
+
+    if (!Number.isSafeInteger(diasTrabalhoManual)) {
+      return {
+        success: false,
+        message: "A quantidade de dias informada é inválida.",
+      };
+    }
+  }
+
+  const dataConclusaoFinal =
+    status === "concluido" ? dataConclusaoLimpa || null : null;
 
   if (foto !== null && !(foto instanceof File)) {
     return { success: false, message: "Arquivo de foto inválido." };
@@ -1015,7 +1077,9 @@ export async function editarProjeto(projetoId, estadoAnterior, formData) {
     nome: nomeLimpo,
     categoria: categoriaLimpa,
     status,
-    data_inicio: dataInicio || null,
+    data_inicio: dataInicioLimpa || null,
+    data_conclusao: dataConclusaoFinal,
+    dias_trabalho_manual: diasTrabalhoManual,
     observacoes: observacoesLimpas || null,
   };
 

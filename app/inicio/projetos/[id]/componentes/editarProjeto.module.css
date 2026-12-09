@@ -180,3 +180,11 @@
     width: 100%;
   }
 }
+
+.campo small {
+  display: block;
+  margin-top: 0.35rem;
+  color: #666;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
