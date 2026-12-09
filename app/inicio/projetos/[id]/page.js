@@ -62,7 +62,7 @@ export default async function PaginaDetalhesProjeto({ params }) {
   const { data: projeto, error } = await supabase
     .from("projetos")
     .select(
-      "id, nome, categoria, status, data_inicio, data_conclusao, dias_trabalho_manual, observacoes, foto_url, progresso, criado_em, atualizado_em"
+      "id, nome, categoria, status, data_inicio, data_conclusao, dias_trabalho_manual, observacoes, foto_url, progresso, tipo_lucro, valor_lucro, criado_em, atualizado_em"
     )
     .eq("id", id)
     .eq("usuario_id", user.id)
@@ -236,7 +236,11 @@ export default async function PaginaDetalhesProjeto({ params }) {
               </div>
 
               <div className={`${styles.cartao} ${styles.cartaoMateriais}`}>
-                <MateriaisProjeto projetoId={projeto.id} />
+                <MateriaisProjeto
+                  projetoId={projeto.id}
+                  tipoLucroInicial={projeto.tipo_lucro}
+                  valorLucroInicial={Number(projeto.valor_lucro)}
+                />
               </div>
             </div>
           </div>

@@ -342,3 +342,85 @@ export async function removerMaterialProjeto(projetoId, materialId) {
     message: "Material removido e devolvido ao estoque!",
   };
 }
+
+// Atualiza a configuração de lucro desejado para a venda do projeto.
+export async function atualizarConfiguracaoLucroProjeto(
+  projetoId,
+  tipoLucro,
+  valorLucroRecebido
+) {
+  const uuidValido =
+    typeof projetoId === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      projetoId
+    );
+
+  if (
+    !uuidValido ||
+    !["fixo", "percentual"].includes(tipoLucro) ||
+    typeof valorLucroRecebido !== "string" ||
+    !/^\d+(?:\.\d{1,2})?$/.test(valorLucroRecebido)
+  ) {
+    return {
+      success: false,
+      message: "Informe um tipo e um valor de lucro válidos.",
+    };
+  }
+
+  const valorLucro = Number(valorLucroRecebido);
+
+  if (
+    !Number.isFinite(valorLucro) ||
+    valorLucro < 0 ||
+    valorLucro > 99999999.99
+  ) {
+    return {
+      success: false,
+      message: "O lucro deve ser um valor não negativo válido.",
+    };
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Você precisa estar autenticado.",
+    };
+  }
+
+  const { data: projeto, error } = await supabase
+    .from("projetos")
+    .update({
+      tipo_lucro: tipoLucro,
+      valor_lucro: valorLucro,
+    })
+    .eq("id", projetoId)
+    .eq("usuario_id", user.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !projeto) {
+    console.error(
+      "Erro ao atualizar configuração de lucro:",
+      error?.message
+    );
+
+    return {
+      success: false,
+      message: "Não foi possível salvar a configuração de lucro.",
+    };
+  }
+
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+
+  return {
+    success: true,
+    message: "Configuração de lucro atualizada com sucesso!",
+  };
+}
