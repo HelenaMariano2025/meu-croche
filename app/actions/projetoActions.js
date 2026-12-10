@@ -18,7 +18,6 @@ function dataISOValida(data) {
   );
 }
 
-
 export async function atualizarProgressoProjeto(projetoId, estadoAnterior, formData) {
   const progressoRecebido = formData.get("progresso");
 
@@ -85,7 +84,6 @@ export async function atualizarProgressoProjeto(projetoId, estadoAnterior, formD
     message: "Progresso atualizado com sucesso!",
   };
 }
-
 
 export async function adicionarEtapaProjeto(projetoId, estadoAnterior, formData) {
   const nomeRecebido = formData.get("nome");
@@ -172,7 +170,6 @@ export async function adicionarEtapaProjeto(projetoId, estadoAnterior, formData)
     message: "Etapa adicionada com sucesso!",
   };
 }
-
 
 export async function atualizarEtapaProjeto(projetoId, etapaId, formData) {
   const concluidaRecebida = formData.get("concluida");
@@ -319,7 +316,6 @@ export async function editarEtapaProjeto(projetoId, etapaId, estadoAnterior, for
     message: "Etapa atualizada com sucesso!",
   };
 }
-
 
 export async function excluirEtapaProjeto(projetoId, etapaId) {
   const uuidValido = (valor) =>
@@ -1049,7 +1045,7 @@ export async function editarProjeto(projetoId, estadoAnterior, formData) {
   let caminhoFoto = projeto.foto_url;
   let caminhoNovaFoto = null;
 
-  if (temNovaFoto) {
+    if (temNovaFoto) {
     caminhoNovaFoto = `${user.id}/${projetoId}/capa/${crypto.randomUUID()}.${validacaoFoto.extensao}`;
 
     const { error: erroUpload } = await supabase.storage
@@ -1182,9 +1178,24 @@ export async function excluirProjeto(projetoId) {
     };
   }
 
+  const { data: fotosGaleria, error: erroGaleria } = await supabase
+    .from("fotos_galeria")
+    .select("caminho_arquivo")
+    .eq("projeto_id", projetoId);
+
+  if (erroGaleria) {
+    console.error("Erro ao buscar fotos da galeria:", erroGaleria.message);
+
+    return {
+      success: false,
+      message: "Não foi possível preparar a exclusão do projeto.",
+    };
+  }
+
   const caminhosFotos = [
     projeto.foto_url,
     ...(etapas || []).map((etapa) => etapa.foto_url),
+    ...(fotosGaleria || []).map((foto) => foto.caminho_arquivo),
   ].filter(Boolean);
 
   const { error: erroExclusao } = await supabase
