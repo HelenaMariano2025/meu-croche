@@ -133,8 +133,8 @@
 .lista {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 18px;
+  gap: 18px;
+  padding-top: 20px;
   border-top: 1px solid #eee8e2;
 }
 
@@ -156,8 +156,8 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 13px;
-  padding: 16px;
+  gap: 15px;
+  padding: 18px;
   background: #fffdfb;
   border: 1px solid #eee5dd;
   border-radius: 11px;

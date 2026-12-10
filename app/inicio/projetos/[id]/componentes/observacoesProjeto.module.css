@@ -1,7 +1,7 @@
 .secao {
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 16px;
 }
 
 .cabecalho {

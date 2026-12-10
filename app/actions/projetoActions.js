@@ -1386,3 +1386,210 @@ export async function atualizarDiasTrabalhoProjeto(projetoId, diasRecebidos) {
         : "Dias de trabalho atualizados com sucesso!",
   };
 }
+export async function adicionarFotosGaleria(
+  projetoId,
+  estadoAnterior,
+  formData
+) {
+  const uuidValido = (valor) =>
+    typeof valor === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(valor);
+
+  if (!uuidValido(projetoId)) {
+    return { success: false, message: "Projeto inválido." };
+  }
+
+  const fotos = formData
+    .getAll("fotos")
+    .filter((foto) => foto instanceof File && foto.size > 0);
+
+  if (fotos.length === 0) {
+    return { success: false, message: "Selecione pelo menos uma foto." };
+  }
+
+  const fotosValidadas = fotos.map((foto) => ({
+    foto,
+    validacao: validarFotoProjeto(foto),
+  }));
+
+  const fotoInvalida = fotosValidadas.find(
+    (item) => item.validacao.erro
+  );
+
+  if (fotoInvalida) {
+    return {
+      success: false,
+      message: fotoInvalida.validacao.erro,
+    };
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Faça login para continuar.",
+    };
+  }
+
+  const { data: projeto, error: erroProjeto } =
+    await obterProjetoDoUsuario(supabase, projetoId, user.id);
+
+  if (erroProjeto || !projeto) {
+    return {
+      success: false,
+      message: "Projeto não encontrado ou acesso não autorizado.",
+    };
+  }
+
+  const arquivosEnviados = [];
+  const registros = [];
+
+  for (const item of fotosValidadas) {
+    const caminhoArquivo = `${user.id}/${projetoId}/galeria/${crypto.randomUUID()}.${item.validacao.extensao}`;
+
+    const { error: erroUpload } = await supabase.storage
+      .from("fotos-projetos")
+      .upload(caminhoArquivo, item.foto, {
+        contentType: item.foto.type,
+        upsert: false,
+      });
+
+    if (erroUpload) {
+      if (arquivosEnviados.length > 0) {
+        await supabase.storage
+          .from("fotos-projetos")
+          .remove(arquivosEnviados);
+      }
+
+      console.error("Erro ao enviar foto para a galeria:", erroUpload.message);
+
+      return {
+        success: false,
+        message: "Não foi possível enviar todas as fotos.",
+      };
+    }
+
+    arquivosEnviados.push(caminhoArquivo);
+
+    registros.push({
+      projeto_id: projetoId,
+      caminho_arquivo: caminhoArquivo,
+    });
+  }
+
+  const { error: erroCadastro } = await supabase
+    .from("fotos_galeria")
+    .insert(registros);
+
+  if (erroCadastro) {
+    await supabase.storage
+      .from("fotos-projetos")
+      .remove(arquivosEnviados);
+
+    console.error("Erro ao registrar fotos na galeria:", erroCadastro.message);
+
+    return {
+      success: false,
+      message: "As fotos foram enviadas, mas não foi possível cadastrá-las.",
+    };
+  }
+
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+
+  return {
+    success: true,
+    message:
+      fotos.length === 1
+        ? "Foto adicionada à galeria com sucesso."
+        : `${fotos.length} fotos adicionadas à galeria com sucesso.`,
+  };
+}
+
+export async function excluirFotoGaleria(projetoId, fotoId) {
+  const uuidValido = (valor) =>
+    typeof valor === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(valor);
+
+  if (!uuidValido(projetoId) || !uuidValido(fotoId)) {
+    return {
+      success: false,
+      message: "Projeto ou foto inválidos.",
+    };
+  }
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: erroAutenticacao,
+  } = await supabase.auth.getUser();
+
+  if (erroAutenticacao || !user) {
+    return {
+      success: false,
+      message: "Faça login para continuar.",
+    };
+  }
+
+  const { data: projeto, error: erroProjeto } =
+    await obterProjetoDoUsuario(supabase, projetoId, user.id);
+
+  if (erroProjeto || !projeto) {
+    return {
+      success: false,
+      message: "Projeto não encontrado ou acesso não autorizado.",
+    };
+  }
+
+  const { data: foto, error: erroFoto } = await supabase
+    .from("fotos_galeria")
+    .select("id, caminho_arquivo")
+    .eq("id", fotoId)
+    .eq("projeto_id", projetoId)
+    .single();
+
+  if (erroFoto || !foto) {
+    return {
+      success: false,
+      message: "Foto não encontrada.",
+    };
+  }
+
+  const { error: erroExclusao } = await supabase
+    .from("fotos_galeria")
+    .delete()
+    .eq("id", fotoId)
+    .eq("projeto_id", projetoId);
+
+  if (erroExclusao) {
+    console.error("Erro ao excluir foto da galeria:", erroExclusao.message);
+
+    return {
+      success: false,
+      message: "Não foi possível excluir a foto.",
+    };
+  }
+
+  const { error: erroRemocao } = await supabase.storage
+    .from("fotos-projetos")
+    .remove([foto.caminho_arquivo]);
+
+  if (erroRemocao) {
+    console.error("Erro ao remover arquivo da galeria:", erroRemocao.message);
+  }
+
+  revalidatePath(`/inicio/projetos/${projetoId}`);
+
+  return {
+    success: true,
+    message: erroRemocao
+      ? "Foto removida da galeria, mas não foi possível remover o arquivo do armazenamento."
+      : "Foto excluída da galeria com sucesso.",
+  };
+}
