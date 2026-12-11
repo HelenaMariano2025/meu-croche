@@ -12,7 +12,6 @@ import ExcluirProjeto from "./componentes/ExcluirProjeto";
 import ObservacoesProjeto from "./componentes/ObservacoesProjeto";
 import DiarioProjeto from "./componentes/DiarioProjeto";
 import { calcularDiasTrabalho } from "@/lib/diasTrabalho.mjs";
-import GaleriaProjeto from "./componentes/GaleriaProjeto";
 
 function formatarStatus(status) {
   const mapa = {
@@ -91,36 +90,6 @@ export default async function PaginaDetalhesProjeto({ params }) {
   if (erroDiario) {
     console.error("Erro ao buscar registros do diário:", erroDiario.message);
   }
-
-    const { data: fotosGaleria, error: erroGaleria } = await supabase
-    .from("fotos_galeria")
-    .select("id, caminho_arquivo, legenda, criado_em")
-    .eq("projeto_id", id)
-    .order("criado_em", { ascending: false });
-
-  if (erroGaleria) {
-    console.error("Erro ao buscar fotos da galeria:", erroGaleria.message);
-  }
-
-  const fotosGaleriaComUrl = await Promise.all(
-    (fotosGaleria ?? []).map(async (foto) => {
-      const { data, error: erroFoto } = await supabase.storage
-        .from("fotos-projetos")
-        .createSignedUrl(foto.caminho_arquivo, 3600);
-
-      if (erroFoto) {
-        console.error(
-          `Erro ao gerar URL da foto ${foto.id}:`,
-          erroFoto.message
-        );
-      }
-
-      return {
-        ...foto,
-        fotoAssinada: data?.signedUrl ?? null,
-      };
-    })
-  );
 
   const etapasComFoto = await Promise.all(
     (etapas ?? []).map(async (etapa) => {
@@ -266,14 +235,6 @@ export default async function PaginaDetalhesProjeto({ params }) {
               </div>
             </div>
           </div>
-
-          <div className={styles.cartao}>
-            <GaleriaProjeto
-              projetoId={projeto.id}
-              fotos={fotosGaleriaComUrl ?? []}
-            />
-          </div>
-
           <ExcluirProjeto projetoId={projeto.id} />
         </article>
       </main>
