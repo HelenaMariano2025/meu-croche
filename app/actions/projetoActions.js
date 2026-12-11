@@ -1183,11 +1183,12 @@ export async function excluirProjeto(projetoId) {
     ...(etapas || []).map((etapa) => etapa.foto_url),
   ].filter(Boolean);
 
-  const { error: erroExclusao } = await supabase
+  const { data: projetosExcluidos, error: erroExclusao } = await supabase
     .from("projetos")
     .delete()
     .eq("id", projetoId)
-    .eq("usuario_id", user.id);
+    .eq("usuario_id", user.id)
+    .select("id");
 
   if (erroExclusao) {
     console.error("Erro ao excluir projeto:", erroExclusao.message);
@@ -1195,6 +1196,15 @@ export async function excluirProjeto(projetoId) {
     return {
       success: false,
       message: "Não foi possível excluir o projeto.",
+    };
+  }
+
+  if (!projetosExcluidos || projetosExcluidos.length === 0) {
+    console.warn("Nenhum projeto foi excluído:", projetoId);
+
+    return {
+      success: false,
+      message: "O projeto não foi excluído. Verifique se ele ainda existe e se você tem permissão.",
     };
   }
 

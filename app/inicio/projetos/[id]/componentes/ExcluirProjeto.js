@@ -66,12 +66,6 @@ export default function ExcluirProjeto({ projetoId }) {
         </button>
       </div>
 
-      {mensagem && (
-        <p className={styles.mensagem} role="alert">
-          {mensagem}
-        </p>
-      )}
-
       {confirmando && (
         <div className={styles.fundoModal}>
           <section
@@ -88,6 +82,12 @@ export default function ExcluirProjeto({ projetoId }) {
               diário e demais informações relacionadas serão excluídos.
             </p>
             <p>As fotos armazenadas também serão removidas.</p>
+
+            {mensagem && (
+              <p className={styles.mensagem} role="alert">
+                {mensagem}
+              </p>
+            )}
 
             <div className={styles.acoes}>
               <button
