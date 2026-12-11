@@ -69,19 +69,19 @@ Armazena registros textuais sobre o desenvolvimento de um projeto.
 | `criado_em` | Data e hora de criação | TIMESTAMPTZ, padrão `NOW()` |
 | `atualizado_em` | Data e hora da última atualização | TIMESTAMPTZ, padrão `NOW()` |
 
-### 2.5. `fotos_galeria`
+### 2.5. `fotos_biblioteca`
 
-Armazena os registros de fotos da galeria de cada projeto.
+Armazena as imagens de referência adicionadas pelo usuário à sua Biblioteca pessoal, independentemente dos projetos.
 
 | Atributo | Descrição | Restrições |
 |---|---|---|
-| `id` | Identificador da foto | UUID, PK, padrão `gen_random_uuid()` |
-| `projeto_id` | Projeto relacionado | UUID, FK para `projetos(id)`, obrigatório, `ON DELETE CASCADE` |
+| `id` | Identificador da imagem | UUID, PK, padrão `gen_random_uuid()` |
+| `usuario_id` | Usuário proprietário | UUID, FK para `perfis(id)`, obrigatório, `ON DELETE CASCADE` |
 | `caminho_arquivo` | Caminho do arquivo armazenado | TEXT, obrigatório |
-| `legenda` | Legenda da foto | TEXT |
+| `legenda` | Legenda da imagem | TEXT |
 | `criado_em` | Data e hora de criação | TIMESTAMPTZ, padrão `NOW()` |
 
-As fotos de etapas são representadas pelo atributo `foto_url` em `etapas_projeto`; a galeria geral do projeto utiliza a tabela `fotos_galeria`.
+Os arquivos são armazenados no bucket privado `fotos-projetos`, no diretório individual do usuário. A Biblioteca utiliza a tabela `fotos_biblioteca`, que associa diretamente cada imagem ao seu proprietário.
 
 ### 2.6. `materiais`
 
@@ -175,7 +175,7 @@ O catálogo possui política de leitura para usuários autenticados. As migraç�
 | `perfis` | possui | `materiais` | 1:N |
 | `projetos` | possui | `etapas_projeto` | 1:N |
 | `projetos` | possui | `diario_projeto` | 1:N |
-| `projetos` | possui | `fotos_galeria` | 1:N |
+| `perfis` | possui | `fotos_biblioteca` | 1:N |
 | `projetos` | associa-se a | `materiais` | N:N, por meio de `projeto_materiais` |
 | `materiais` | registra | `movimentacoes_estoque` | 1:N |
 
@@ -192,7 +192,7 @@ erDiagram
 
     PROJETOS ||--o{ ETAPAS_PROJETO : possui
     PROJETOS ||--o{ DIARIO_PROJETO : registra
-    PROJETOS ||--o{ FOTOS_GALERIA : contem
+    PERFIS ||--o{ FOTOS_BIBLIOTECA : possui
 
     PROJETOS ||--o{ PROJETO_MATERIAIS : utiliza
     MATERIAIS ||--o{ PROJETO_MATERIAIS : participa
@@ -242,9 +242,9 @@ erDiagram
         timestamptz atualizado_em
     }
 
-    FOTOS_GALERIA {
+    FOTOS_BIBLIOTECA {
         uuid id PK
-        uuid projeto_id FK
+        uuid usuario_id FK
         text caminho_arquivo
         text legenda
         timestamptz criado_em
@@ -323,7 +323,8 @@ erDiagram
 | `007_informacoes_comerciais_materiais.sql` | Inclusão dos campos comerciais em `materiais` |
 | `008_catalogo_produtos.sql` | Criação e permissões de leitura de `catalogo_produtos` |
 | `009_produtos_iniciais_catalogo.sql` | Inserção dos produtos iniciais do catálogo |
+| `014_biblioteca_fotos.sql` | Criação de `fotos_biblioteca`, transferência dos registros da antiga `fotos_galeria` e remoção da tabela antiga |
 
 ## 7. Observação sobre o modelo
 
-Este documento descreve a estrutura encontrada nas migrações SQL do projeto. O catálogo é apresentado como entidade/tabela independente, sem relacionamento por chave estrangeira com materiais. Da mesma forma, as fotos das etapas são armazenadas por meio do campo `foto_url` da própria tabela `etapas_projeto`, enquanto as fotos da galeria geral são registradas em `fotos_galeria`.
+Este documento descreve o modelo de dados adotado pelo projeto. O catálogo é apresentado como entidade/tabela independente, sem relacionamento por chave estrangeira com materiais. As fotos das etapas são armazenadas por meio do campo `foto_url` da própria tabela `etapas_projeto`. As imagens de referência são armazenadas na tabela `fotos_biblioteca`, associadas diretamente ao usuário, sem vínculo com um projeto específico. A tabela antiga `fotos_galeria`, criada na migração `003`, é substituída pela Biblioteca na migração `014`.
