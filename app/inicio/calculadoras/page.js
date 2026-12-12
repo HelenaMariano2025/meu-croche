@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import CabecalhoPainel from "@/components/CabecalhoPainel";
 import CalculadoraIntegrada from "./CalculadoraIntegrada";
@@ -39,6 +40,10 @@ export default async function PaginaCalculadoras() {
       <CabecalhoPainel nomeUsuario={primeiroNome} />
 
       <main className={styles.conteudo}>
+        <Link href="/inicio" className={styles.voltar}>
+          <span aria-hidden="true">←</span> Voltar ao painel
+        </Link>
+
         <header className={styles.cabecalhoPagina}>
           <p className={styles.preTitulo}>Planejamento de produção</p>
           <h1 className={styles.titulo}>Calculadora de custo e preço</h1>

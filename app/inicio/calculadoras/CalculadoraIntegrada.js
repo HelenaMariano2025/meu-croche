@@ -276,9 +276,59 @@ export default function CalculadoraIntegrada({ projetos }) {
   }
 
   return (
-    <div className={styles.calculadora}>
+    <div className={styles.chassiCalculadora}>
+      <div className={styles.placaCalculadora} aria-hidden="true">
+        <span className={styles.placaMarca}>Ateliê Meu Crochê</span>
+        <span className={styles.placaModelo}>Calculadora de Produção · Mod. 01</span>
+      </div>
+
+      <div className={styles.visorCalculadora} aria-live="polite">
+        <div className={styles.visorInfo}>
+          <span className={styles.visorEtiqueta}>
+            {projetoSelecionado ? "Projeto no visor" : "Visor da calculadora"}
+          </span>
+          <strong className={styles.visorProjeto}>
+            {projetoSelecionado
+              ? projetoSelecionado.nome
+              : "Escolha um projeto abaixo"}
+          </strong>
+          {projetoSelecionado && (
+            <div className={styles.visorDetalhes}>
+              <span>Materiais: {formatarMoeda(custoTotal)}</span>
+              <span>
+                Mão de obra:{" "}
+                {resultadoMaoDeObra.disponivel
+                  ? formatarMoeda(custoMaoDeObra)
+                  : "—"}
+              </span>
+              <span>
+                Lucro:{" "}
+                {resultadoPreco?.valido
+                  ? formatarMoeda(resultadoPreco.lucro)
+                  : "—"}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className={styles.visorLeitura}>
+          <span className={styles.visorEtiqueta}>Preço sugerido</span>
+          <strong className={styles.visorNumero}>
+            {!projetoSelecionado
+              ? "R$ 0,00"
+              : carregandoMateriais
+                ? "..."
+                : resultadoPreco?.valido
+                  ? formatarMoeda(resultadoPreco.precoVenda)
+                  : "—"}
+          </strong>
+        </div>
+      </div>
+
+      <div className={styles.calculadora}>
       <section className={styles.secaoProjeto}>
         <div>
+          <span className={styles.teclaPasso} aria-hidden="true">01</span>
           <h2 className={styles.tituloSecao}>1. Escolha o projeto</h2>
           <p className={styles.descricaoSecao}>
             Os materiais e as informações de trabalho serão carregados automaticamente.
@@ -317,6 +367,7 @@ export default function CalculadoraIntegrada({ projetos }) {
           <section className={styles.secao}>
             <div className={styles.cabecalhoSecao}>
               <div>
+                <span className={styles.teclaPasso} aria-hidden="true">02</span>
                 <h2 className={styles.tituloSecao}>2. Materiais utilizados</h2>
                 <p className={styles.descricaoSecao}>
                   Custos recuperados dos materiais vinculados ao projeto.
@@ -393,7 +444,10 @@ export default function CalculadoraIntegrada({ projetos }) {
 
           <section className={styles.gradeConfiguracoes}>
             <div className={styles.cartaoConfiguracao}>
-              <h2 className={styles.tituloSecao}>3. Dias de trabalho</h2>
+              <div>
+                <span className={styles.teclaPasso} aria-hidden="true">03</span>
+                <h2 className={styles.tituloSecao}>3. Dias de trabalho</h2>
+              </div>
               <p className={styles.descricaoSecao}>
                 Confira os dias calculados pelas datas do projeto ou informe um valor manual.
               </p>
@@ -450,7 +504,10 @@ export default function CalculadoraIntegrada({ projetos }) {
             </div>
 
             <div className={styles.cartaoConfiguracao}>
-              <h2 className={styles.tituloSecao}>4. Custo de mão de obra</h2>
+              <div>
+                <span className={styles.teclaPasso} aria-hidden="true">04</span>
+                <h2 className={styles.tituloSecao}>4. Custo de mão de obra</h2>
+              </div>
               <p className={styles.descricaoSecao}>
                 Defina como deseja remunerar seu trabalho e informe o tempo
                 efetivamente dedicado à produção.
@@ -569,7 +626,10 @@ export default function CalculadoraIntegrada({ projetos }) {
             </div>
 
             <div className={styles.cartaoConfiguracao}>
-              <h2 className={styles.tituloSecao}>5. Lucro desejado</h2>
+              <div>
+                <span className={styles.teclaPasso} aria-hidden="true">05</span>
+                <h2 className={styles.tituloSecao}>5. Lucro desejado</h2>
+              </div>
               <p className={styles.descricaoSecao}>
                 Defina quanto deseja acrescentar ao custo total de produção,
                 incluindo materiais e mão de obra.
@@ -624,8 +684,13 @@ export default function CalculadoraIntegrada({ projetos }) {
           </section>
 
           <section className={styles.resumo}>
-            <p className={styles.preTitulo}>Resultado da estimativa</p>
-            <h2 className={styles.tituloSecao}>6. Resumo do preço de venda</h2>
+            <div className={styles.resumoCabecalho}>
+              <span className={styles.teclaPasso} aria-hidden="true">06</span>
+              <div>
+                <p className={styles.preTitulo}>Resultado da estimativa</p>
+                <h2 className={styles.tituloSecao}>6. Resumo do preço de venda</h2>
+              </div>
+            </div>
 
             {carregandoMateriais ? (
               <p className={styles.aviso}>Aguardando carregamento dos materiais...</p>
@@ -696,6 +761,7 @@ export default function CalculadoraIntegrada({ projetos }) {
           </section>
         </>
       )}
+      </div>
     </div>
   );
 }
