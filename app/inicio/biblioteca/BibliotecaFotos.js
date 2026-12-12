@@ -297,24 +297,37 @@ export default function BibliotecaFotos({ referencias = [] }) {
                   {/* ÁREA VISUAL / CABEÇALHO ESPECÍFICO DO TIPO */}
                   {item.tipo === "imagem" && (
                     <div className={styles.areaMidiaImagem}>
-                      {item.urlAssinada ? (
-                        <button
-                          type="button"
-                          className={styles.botaoFoto}
-                          onClick={() => setReferenciaVisualizando(item)}
-                          aria-label={`Ampliar imagem ${item.titulo || item.legenda || "da Biblioteca"}`}
-                        >
-                          <Image
-                            src={item.urlAssinada}
-                            alt={item.titulo || item.legenda || "Referência de crochê salva na Biblioteca"}
-                            fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
-                            unoptimized
-                          />
-                        </button>
-                      ) : (
-                        <div className={styles.fotoIndisponivel}>Imagem indisponível</div>
-                      )}
+                      <div className={styles.molduraPolaroid}>
+                        {item.urlAssinada ? (
+                          <button
+                            type="button"
+                            className={styles.botaoFoto}
+                            onClick={() => setReferenciaVisualizando(item)}
+                            aria-label={`Ampliar imagem ${item.titulo || item.legenda || "da Biblioteca"}`}
+                          >
+                            <Image
+                              src={item.urlAssinada}
+                              alt={item.titulo || item.legenda || "Referência de crochê salva na Biblioteca"}
+                              fill
+                              sizes="(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 33vw"
+                              unoptimized
+                            />
+                            {item.legenda && (
+                              <span className={styles.descricaoFoto}>
+                                {item.legenda}
+                              </span>
+                            )}
+                          </button>
+                        ) : (
+                          <div className={styles.fotoIndisponivel}>
+                            Imagem indisponível
+                          </div>
+                        )}
+
+                        <h2 className={styles.tituloPolaroid}>
+                          {item.titulo || "Imagem de referência"}
+                        </h2>
+                      </div>
                     </div>
                   )}
 
@@ -356,27 +369,33 @@ export default function BibliotecaFotos({ referencias = [] }) {
 
                   {/* CORPO DO CARTÃO */}
                   <div className={styles.corpoCartao}>
-                    <div className={styles.metaCartao}>
-                      <span className={styles.badgeTipo}>{rotuloTipo}</span>
-                      {item.categoria && (
-                        <span className={styles.badgeCategoria}>{item.categoria}</span>
-                      )}
-                    </div>
+                    {item.tipo !== "imagem" && (
+                      <>
+                        <div className={styles.metaCartao}>
+                          <span className={styles.badgeTipo}>{rotuloTipo}</span>
+                          {item.categoria && (
+                            <span className={styles.badgeCategoria}>{item.categoria}</span>
+                          )}
+                        </div>
 
-                    <h2 className={styles.tituloCartao}>
-                      {item.titulo ||
-                        item.nome_arquivo ||
-                        (item.tipo === "imagem" ? "Imagem de referência" : rotuloTipo)}
-                    </h2>
+                        <h2 className={styles.tituloCartao}>
+                          {item.titulo ||
+                            item.nome_arquivo ||
+                            (item.tipo === "imagem" ? "Imagem de referência" : rotuloTipo)}
+                        </h2>
 
-                    {item.tipo === "arquivo" && item.nome_arquivo && item.titulo && (
-                      <p className={styles.nomeArquivoSecundario}>{item.nome_arquivo}</p>
-                    )}
+                        {item.tipo === "arquivo" && item.nome_arquivo && item.titulo && (
+                          <p className={styles.nomeArquivoSecundario}>{item.nome_arquivo}</p>
+                        )}
 
-                    {item.tipo === "anotacao" ? (
-                      <p className={styles.trechoAnotacao}>{item.conteudo}</p>
-                    ) : (
-                      item.legenda && <p className={styles.legendaCartao}>{item.legenda}</p>
+                        {item.tipo === "anotacao" ? (
+                          <p className={styles.trechoAnotacao}>{item.conteudo}</p>
+                        ) : (
+                          item.legenda && (
+                            <p className={styles.legendaCartao}>{item.legenda}</p>
+                          )
+                        )}
+                      </>
                     )}
 
                     <div className={styles.rodapeCartao}>
