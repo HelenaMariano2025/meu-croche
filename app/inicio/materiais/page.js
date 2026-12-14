@@ -2,8 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import CabecalhoPainel from "@/components/CabecalhoPainel";
-import AreaMateriais from "./AreaMateriais";
-import ListaMateriais from "./ListaMateriais";
+import PainelMateriais from "./PainelMateriais";
 import styles from "./materiais.module.css";
 
 export default async function PaginaMateriais() {
@@ -42,32 +41,29 @@ export default async function PaginaMateriais() {
           <span aria-hidden="true">←</span> Voltar ao painel
         </Link>
 
-        <header className={styles.cabecalho}>
-          <div className={styles.cabecalhoTexto}>
-            <p className={styles.subtitulo}>Meu espaço criativo</p>
-            <h1 className={styles.titulo}>Meus Materiais</h1>
-            <p className={styles.descricao}>
-              Organize seus fios, agulhas e acessórios e acompanhe seu estoque.
-            </p>
-          </div>
-          <AreaMateriais />
-        </header>
-
-        {!error && (
-          <div className={styles.resumoMateriais} aria-label="Resumo do estoque">
-            <div><span>Total de materiais</span><strong>{lista.length}</strong></div>
-            <div><span>Estoque baixo</span><strong>{quantidadeBaixa}</strong></div>
-            <div><span>Estoque normal</span><strong>{lista.length - quantidadeBaixa}</strong></div>
-          </div>
-        )}
-
         {error ? (
-          <p className={styles.mensagemErro} role="alert">
-            Não foi possível carregar seus materiais.
-          </p>
+          <>
+            <header className={styles.cabecalho}>
+              <div className={styles.cabecalhoTexto}>
+                <p className={styles.subtitulo}>Meu espaço criativo</p>
+                <h1 className={styles.titulo}>Meus Materiais</h1>
+                <p className={styles.descricao}>
+                  Organize seus fios, agulhas e acessórios e acompanhe seu estoque.
+                </p>
+              </div>
+            </header>
+
+            <p className={styles.mensagemErro} role="alert">
+              Não foi possível carregar seus materiais.
+            </p>
+          </>
         ) : (
-          <ListaMateriais materiais={lista} />
+          <PainelMateriais
+            materiais={lista}
+            quantidadeBaixa={quantidadeBaixa}
+          />
         )}
+
       </section>
     </main>
   );

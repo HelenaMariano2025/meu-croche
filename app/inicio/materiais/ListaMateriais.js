@@ -74,7 +74,7 @@ function formatarUnidade(unidade, quantidade) {
   return unidades[unidade] || unidade;
 }
 
-export default function ListaMateriais({ materiais }) {
+export default function ListaMateriais({ materiais, onFeedback }) {
   const [materialEditando, setMaterialEditando] = useState(null);
   const [materialConfirmandoExclusao, setMaterialConfirmandoExclusao] =
   useState(null);
@@ -277,9 +277,9 @@ function salvarMovimentacao(evento) {
       const resultado = await editarMaterial(materialEditando, dados);
 
       setMensagem({
-        texto: resultado.message,
-        sucesso: resultado.success,
-      });
+      texto: resultado.message,
+      sucesso: resultado.success,
+    });
 
       if (resultado.success) {
         setMaterialEditando(null);
@@ -302,10 +302,8 @@ function executarExclusao() {
       materialConfirmandoExclusao.id
     );
 
-    setMensagem({
-      texto: resultado.message,
-      sucesso: resultado.success,
-    });
+    onFeedback(resultado.success, resultado.message);
+
 
     if (resultado.success) {
       setMaterialConfirmandoExclusao(null);

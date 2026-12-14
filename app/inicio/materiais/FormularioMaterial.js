@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { cadastrarMaterial } from "@/app/actions/materialActions";
 import styles from "./materiais.module.css";
 
@@ -10,16 +10,27 @@ const dadosIniciais = {
   cor: "", preco_referencia: "", preco_pago: "", loja: "", produto_url: "", imagem_url: "",
 };
 
-export default function FormularioMaterial({ aberto, onFechar, produtoSelecionado = null }) {
+export default function FormularioMaterial({ aberto, onFechar, onSucesso, produtoSelecionado = null }) {
   const [dados, setDados] = useState(() => ({
     ...dadosIniciais,
-    ...(produtoSelecionado || {}),
+    ...Object.fromEntries(
+      Object.entries(produtoSelecionado || {}).map(([chave, valor]) => [
+        chave,
+        valor ?? "",
+      ])
+    ),
     quantidade: produtoSelecionado ? "0" : dadosIniciais.quantidade,
     quantidade_minima: "1",
     unidade: "",
   }));
   const [mensagem, setMensagem] = useState(null);
   const [pendente, iniciarTransicao] = useTransition();
+
+  useEffect(() => {
+    if (aberto) {
+      setMensagem(null);
+    }
+  }, [aberto]);
 
   if (!aberto) return null;
 
@@ -33,10 +44,12 @@ export default function FormularioMaterial({ aberto, onFechar, produtoSelecionad
     setMensagem(null);
     iniciarTransicao(async () => {
       const resultado = await cadastrarMaterial(dados);
-      setMensagem({ texto: resultado.message, sucesso: resultado.success });
+
       if (resultado.success) {
         setDados(dadosIniciais);
-        onFechar();
+        onSucesso(resultado.message);
+      } else {
+        setMensagem({ texto: resultado.message, sucesso: false });
       }
     });
   }
@@ -124,7 +137,19 @@ export default function FormularioMaterial({ aberto, onFechar, produtoSelecionad
             <textarea id="observacoes" name="observacoes" value={dados.observacoes} onChange={atualizarCampo} placeholder="Anotações sobre o material..." rows={3} />
           </div>
 
-          {mensagem && <p className={mensagem.sucesso ? styles.mensagemSucesso : styles.mensagemErro} role="status">{mensagem.texto}</p>}
+          {mensagem && !mensagem.sucesso && (
+            <div className={styles.mensagemErro} role="alert">
+              <span>{mensagem.texto}</span>
+              <button
+                type="button"
+                className={styles.fecharAlerta}
+                onClick={() => setMensagem(null)}
+                aria-label="Fechar aviso"
+              >
+                ×
+              </button>
+            </div>
+          )}
 
           <footer className={styles.rodapeModal}>
             <button type="button" className={styles.botaoSecundario} onClick={onFechar} disabled={pendente}>Cancelar</button>

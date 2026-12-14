@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,10 +6,16 @@ import BuscaCatalogoProdutos from "./BuscaCatalogoProdutos";
 import FormularioMaterial from "./FormularioMaterial";
 import styles from "./materiais.module.css";
 
-export default function AreaMateriais() {
+export default function AreaMateriais({ onSucesso }) {
   const [produtoSelecionado, setProdutoSelecionado] = useState(null);
   const [catalogoAberto, setCatalogoAberto] = useState(false);
   const [formularioAberto, setFormularioAberto] = useState(false);
+
+  function tratarSucesso(mensagem) {
+    setFormularioAberto(false);
+    setProdutoSelecionado(null);
+    onSucesso(true, mensagem);
+  }
 
   function selecionarProduto(produto) {
     setProdutoSelecionado(produto);
@@ -24,10 +31,19 @@ export default function AreaMateriais() {
   return (
     <>
       <div className={styles.acoesCabecalhoMateriais}>
-        <button type="button" className={styles.botaoSecundario} onClick={() => setCatalogoAberto(true)}>
+        <button
+          type="button"
+          className={styles.botaoSecundario}
+          onClick={() => setCatalogoAberto(true)}
+        >
           Buscar no catálogo
         </button>
-        <button type="button" className={styles.botaoPrimario} onClick={abrirCadastro}>
+
+        <button
+          type="button"
+          className={styles.botaoPrimario}
+          onClick={abrirCadastro}
+        >
           <span aria-hidden="true">+</span> Novo material
         </button>
       </div>
@@ -45,6 +61,7 @@ export default function AreaMateriais() {
           setFormularioAberto(false);
           setProdutoSelecionado(null);
         }}
+        onSucesso={tratarSucesso}
         produtoSelecionado={produtoSelecionado}
       />
     </>
